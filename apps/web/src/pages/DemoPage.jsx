@@ -175,7 +175,7 @@ export default function DemoPage({ onChanged, publicDemo }) {
       <PageHeader
         eyebrow="SIMULATED E-COMMERCE ENVIRONMENT"
         title="Interactive demo"
-        description="Walk through an infrastructure failure using persisted OpsLens incident and dependency workflows."
+        description="Choose a failure, generate a repeat alert and guide the affected service through recovery."
         action={
           workspace?.initialized && !loading ? (
             <button className="button button-secondary" disabled={busy} onClick={() => setConfirmReset(true)}>
@@ -193,11 +193,14 @@ export default function DemoPage({ onChanged, publicDemo }) {
           </div>
         </Modal>
       )}
+      {workspace?.initialized && !loading && (
+        <a className="scenario-link" href="#scenario-controls">Jump to failure controls ↓</a>
+      )}
       <Notice tone="info">
-        Simulation only. No cloud resources or external infrastructure are changed. {publicDemo ? "Changes appear across all tabs in your demo workspace." : "Demo records are isolated from the main dashboard."}
+        Simulation only. No cloud resources or external infrastructure are changed. {publicDemo ? "Tabs share this browser session. Refresh to see changes made in another tab." : "Demo records are isolated from the main dashboard."}
       </Notice>
       <Notice tone="warning">
-        Operator approval is recorded as a local demo decision. This assessment build has no authentication or role authorization.
+        Approvals are simulated. Use fictional data only. No sign-in is required.
       </Notice>
       {notice && <Notice tone="success">{notice}</Notice>}
       {error && <Notice>{error}</Notice>}
@@ -264,7 +267,7 @@ export default function DemoPage({ onChanged, publicDemo }) {
             </p>
           </section>
 
-          <div className="demo-workbench">
+          <div className="demo-workbench" id="scenario-controls">
             <section className="demo-action-panel">
               <p className="eyebrow">1 — CREATE A SCENARIO</p>
               <h2>Simulate infrastructure failure</h2>
@@ -307,7 +310,7 @@ export default function DemoPage({ onChanged, publicDemo }) {
                       {currentIncident.severity}
                     </span>
                     <strong>{currentIncident.title}</strong>
-                    <span>{currentIncident.occurrenceCount} alert occurrences</span>
+                    <span>{currentIncident.occurrenceCount} alert {currentIncident.occurrenceCount === 1 ? "occurrence" : "occurrences"}</span>
                   </div>
                   <button
                     className="button button-secondary"
@@ -499,7 +502,7 @@ export default function DemoPage({ onChanged, publicDemo }) {
                   >
                     <span>{incident.title}</span>
                     <span>{incident.status}</span>
-                    <span>{incident.occurrenceCount} occurrences</span>
+                    <span>{incident.occurrenceCount} {incident.occurrenceCount === 1 ? "occurrence" : "occurrences"}</span>
                   </button>
                 ))}
               </div>

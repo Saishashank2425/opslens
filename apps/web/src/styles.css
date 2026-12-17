@@ -1019,3 +1019,5 @@ td, td strong, .recent-item-main strong, .incident-row-title strong { font-size:
   .marketing-hero-copy { width: 100%; }
   .marketing-hero h1 { width: 100%; min-width: 0; overflow-wrap: anywhere; }
 }
+.scenario-link { justify-self: start; color: #194dc0; font-weight: 600; font-size: 14px; }
+#scenario-controls { scroll-margin-top: 120px; }

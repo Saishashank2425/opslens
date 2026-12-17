@@ -9,3 +9,6 @@ dist/
 coverage/
 npm-debug.log*
 .DS_Store
+
+/test-results/
+/playwright-report/

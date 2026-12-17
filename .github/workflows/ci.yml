@@ -7,6 +7,11 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,6 +25,13 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Test
+        env:
+          RUN_DB_INTEGRATION: "true"
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/opslens_test
         run: npm test
       - name: Build
         run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Exercise the public demo
+        run: npm run test:e2e
