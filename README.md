@@ -4,6 +4,14 @@ OpsLens is an independently selected MERN application for the Frigga Cloud Softw
 
 The application manages service dependencies, consolidates repeated active alerts, tracks incident resolution, calculates service blast radius, and summarizes response metrics. It is a small modular monolith intended for assessment/demo use, not a production-ready incident platform.
 
+## Reviewer Quick Start
+
+1. Install Node.js 20.19+ (or 22.12+) and run `npm ci`.
+2. Copy `.env.example` to `.env`, configure separate Atlas URIs for `opslens` and `opslens_test`, then run `npm run dev`.
+3. Open <http://127.0.0.1:5173> and check API readiness at <http://127.0.0.1:3000/api/health>.
+
+The app requires a reachable MongoDB instance to start. For the demo data, run `npm run seed` after configuring the environment. See the [developer guide](docs/developer-guide.md) for request flow and extension points. No screenshot or demo recording has been captured in this repository yet; browser-level verification remains outstanding.
+
 ## Requirements
 
 - Node.js 20.19+ or 22.12+ and npm.
@@ -73,6 +81,8 @@ Unit and HTTP validation tests run without a live MongoDB connection. The integr
 - [Coding standards](docs/coding-standards.md)
 - [REST API reference](docs/api-reference.md)
 - [Testing guide](docs/testing.md)
+- [Developer guide](docs/developer-guide.md)
+- [Interview guide](docs/interview-guide.md)
 - [Developer learning notes](docs/learning-notes.md)
 - [Progress and verification history](docs/progress.md)
 - [Actual CodeZero usage activities](docs/code0-usage.md)

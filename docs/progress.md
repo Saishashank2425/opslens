@@ -14,15 +14,18 @@
 ## Final automated verification
 
 - `npm run lint`: passed.
-- `npm test`: API 27 passed and 3 opt-in Atlas integration tests skipped; web 5 passed.
+- `npm test`: API 28 passed and 3 opt-in Atlas integration tests skipped; web 5 passed.
 - `npm run build`: passed API syntax checks and Vite production build.
-- `npm audit --json`: 0 vulnerabilities.
-- Final read-only security review: no vulnerabilities found in the current working tree.
+- Earlier `npm audit --json`: 0 vulnerabilities at the time it was run; dependency audit was not repeated during final publication.
+- Final secret-pattern scan matched only dummy `example.invalid` DNS test fixtures. `.env` is ignored and has no tracked Git history.
 - All API test-database connections are guarded to require `opslens_test`; integration tests are opt-in and clean up only their own generated service/incident records.
+- `main` was published to GitHub and verified against the remote reference.
+- A regression test now verifies that resolution notes cannot be cleared after an incident is resolved.
 
 ## External verification outstanding
 
 - `npm run dev` served Vite with HTTP 200, but backend startup failed with `ECONNREFUSED` during Atlas DNS resolution. API did not listen, so a connected `/api/health`, actual Atlas partial-index/concurrency tests, seed execution, and end-to-end browser data flow remain unverified. Optional `DNS_SERVERS` is available but a successful connection has not been demonstrated.
-- No browser-based visual/keyboard review was available; the UI has a responsive production build and a server-rendered app shell test.
+- No browser-based visual/keyboard review was available; the UI has a responsive production build and a server-rendered app shell test. The modal does not yet trap/restore focus or close on Escape.
 - Interactive frontend form, retry, and API error states are not browser-tested; the suite currently verifies server-rendered initial loading states without adding a DOM testing dependency.
-- No commits or pushes have been made. This progress reflects the working tree; changes remain uncommitted.
+- The requested simulated remediation workflow is not implemented. The development branch labeled visual redesign also did not contain a finished visual redesign.
+- The reviewer experience still lacks captured screenshots or a demo recording. Authentication, real cloud integrations, and production deployment remain intentionally out of scope.
