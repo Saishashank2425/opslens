@@ -50,6 +50,7 @@ describe("public demo deployment guard", () => {
     const operational = await request(app).get("/api/services");
     const demo = await request(app)
       .post("/api/demo/failures")
+      .set("Cookie", "opslens=" + "a".repeat(64))
       .send({ scenario: "not-a-demo-scenario" });
 
     expect(operational.status).toBe(403);

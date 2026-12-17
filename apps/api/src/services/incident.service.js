@@ -1,3 +1,4 @@
+import { scope, ownership } from "../middleware/workspace.js";
 import { Incident } from "../models/Incident.js";
 import { Service } from "../models/Service.js";
 import { ApiError } from "../utils/ApiError.js";
@@ -36,7 +37,7 @@ async function incrementActiveOccurrence(serviceId, fingerprint, isDemo) {
     {
       serviceId,
       fingerprint,
-      isDemo: isDemo ? true : { $ne: true },
+      ...scope(isDemo),
       status: { $in: ACTIVE_STATUSES },
     },
     {
@@ -50,14 +51,14 @@ async function incrementActiveOccurrence(serviceId, fingerprint, isDemo) {
         },
       },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 }
 
 export async function createIncident(input, { isDemo = false } = {}) {
   const service = await Service.findOne({
     _id: input.serviceId,
-    isDemo: isDemo ? true : { $ne: true },
+    ...scope(isDemo),
   }).select("_id");
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
@@ -86,6 +87,7 @@ export async function createIncident(input, { isDemo = false } = {}) {
         {
           serviceId: input.serviceId,
           isDemo,
+          ...ownership(),
           title: input.title.trim(),
           description: input.description ?? "",
           severity: input.severity,
@@ -116,7 +118,7 @@ export async function createIncident(input, { isDemo = false } = {}) {
 export async function listIncidents(query) {
   const page = Number.parseInt(query.page, 10) || DEFAULT_PAGE;
   const limit = Number.parseInt(query.limit, 10) || DEFAULT_LIMIT;
-  const filter = { isDemo: { $ne: true } };
+  const filter = { ...scope() };
 
   if (query.status) filter.status = query.status;
   if (query.severity) filter.severity = query.severity;
@@ -153,7 +155,7 @@ export async function listIncidents(query) {
 export async function getIncident(id) {
   const incident = await Incident.findOne({
     _id: id,
-    isDemo: { $ne: true },
+    ...scope(),
   }).populate("serviceId", "name slug");
   if (!incident) {
     throw new ApiError(404, "INCIDENT_NOT_FOUND", "Incident not found");
@@ -165,7 +167,7 @@ export async function getIncident(id) {
 export async function getIncidentTimeline(id) {
   const incident = await Incident.findOne({
     _id: id,
-    isDemo: { $ne: true },
+    ...scope(),
   }).select("activity");
   if (!incident) {
     throw new ApiError(404, "INCIDENT_NOT_FOUND", "Incident not found");
@@ -174,7 +176,7 @@ export async function getIncidentTimeline(id) {
 }
 
 export async function updateIncident(id, input) {
-  const incident = await Incident.findOne({ _id: id, isDemo: { $ne: true } });
+  const incident = await Incident.findOne({ _id: id, ...scope() });
   if (!incident) {
     throw new ApiError(404, "INCIDENT_NOT_FOUND", "Incident not found");
   }
@@ -223,7 +225,7 @@ export async function updateIncident(id, input) {
 }
 
 export async function deleteIncident(id) {
-  const incident = await Incident.findOne({ _id: id, isDemo: { $ne: true } });
+  const incident = await Incident.findOne({ _id: id, ...scope() });
   if (!incident) {
     throw new ApiError(404, "INCIDENT_NOT_FOUND", "Incident not found");
   }

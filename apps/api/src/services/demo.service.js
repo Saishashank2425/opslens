@@ -1,3 +1,5 @@
+import { scope, scopedSlug, workspaceId } from "../middleware/workspace.js";
+import { seedPublicWorkspace } from "./publicSeed.js";
 import { Incident } from "../models/Incident.js";
 import { Service } from "../models/Service.js";
 import { ApiError } from "../utils/ApiError.js";
@@ -47,10 +49,10 @@ function getPotentialImpact(rootId, services) {
 
 export async function getDemoWorkspace() {
   const [serviceDocuments, incidents] = await Promise.all([
-    Service.find({ isDemo: true })
+    Service.find({ ...scope(true) })
       .populate("dependencies", "name slug")
       .sort({ name: 1 }),
-    Incident.find({ isDemo: true })
+    Incident.find({ ...scope(true) })
       .populate("serviceId", "name slug healthStatus")
       .sort({ createdAt: -1, _id: -1 }),
   ]);
@@ -85,14 +87,15 @@ export async function getDemoWorkspace() {
             ? "direct"
             : impactDepthById.has(String(service._id))
               ? "potential"
-              : "healthy",
+              : service.healthStatus ?? "healthy",
     })),
     incidents,
   };
 }
 
 export async function initializeDemoWorkspace() {
-  await seedDemo();
+  if (workspaceId()) await seedPublicWorkspace();
+  else await seedDemo();
   return getDemoWorkspace();
 }
 
@@ -103,8 +106,8 @@ export async function simulateDemoFailure(scenarioId) {
   }
 
   const service = await Service.findOne({
-    slug: scenario.serviceSlug,
-    isDemo: true,
+    slug: scopedSlug(scenario.serviceSlug),
+    ...scope(true),
   });
   if (!service) {
     throw new ApiError(
@@ -125,7 +128,7 @@ export async function simulateDemoFailure(scenarioId) {
   }, { isDemo: true });
   const incident = await Incident.findOne({
     _id: result.incident._id,
-    isDemo: true,
+    ...scope(true),
   });
   const eventTime = new Date();
   incident.activity.push({
@@ -135,7 +138,7 @@ export async function simulateDemoFailure(scenarioId) {
   });
   await incident.save();
 
-  const services = await Service.find({ isDemo: true })
+  const services = await Service.find({ ...scope(true) })
     .select("_id name dependencies")
     .lean();
   return {
@@ -149,7 +152,7 @@ export async function simulateDemoFailure(scenarioId) {
 export async function simulateDuplicateAlert(incidentId) {
   const existing = await Incident.findOne({
     _id: incidentId,
-    isDemo: true,
+    ...scope(true),
     status: { $in: ["open", "investigating"] },
   });
   if (!existing) {
@@ -171,7 +174,7 @@ export async function simulateDuplicateAlert(incidentId) {
 }
 
 export async function resetDemoWorkspace() {
-  const demoServices = await Service.find({ isDemo: true })
+  const demoServices = await Service.find({ ...scope(true) })
     .select("_id")
     .lean();
   const serviceIds = demoServices.map((service) => service._id);
@@ -193,8 +196,9 @@ export async function resetDemoWorkspace() {
     }
   }
 
-  await Incident.deleteMany({ isDemo: true });
-  await Service.deleteMany({ isDemo: true });
+  await Incident.deleteMany({ ...scope(true) });
+  await Service.deleteMany({ ...scope(true) });
+  if (workspaceId()) return initializeDemoWorkspace();
   return { initialized: false, services: [], incidents: [] };
 }
 

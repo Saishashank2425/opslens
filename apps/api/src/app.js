@@ -1,3 +1,5 @@
+import { createRateLimiter } from "./middleware/rateLimit.js";
+import { publicWorkspace } from "./middleware/workspace.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -24,6 +26,18 @@ app.use(
   createPublicDemoGuard(isPublicDemoDeployment()),
 );
 app.use("/api/dashboard", dashboardRouter);
+if (isPublicDemoDeployment()) {
+  app.set("json replacer", (key, value) => {
+    if (["workspace", "expiresAt", "seedReady"].includes(key)) return undefined;
+    return key === "slug" && typeof value === "string" ? value.replace(/^[a-f0-9]{64}:/, "") : value;
+  });
+  const writes = createRateLimiter({ limit: 90, demo: true });
+  app.use("/api/demo", (req, res, next) =>
+    req.method === "GET" ? next() : writes(req, res, next), publicWorkspace);
+  app.use("/api/demo/dashboard", dashboardRouter);
+  app.use("/api/demo/services", serviceRouter);
+  app.use("/api/demo/incidents", incidentRouter);
+}
 app.use("/api/demo", demoRouter);
 app.use("/api/services", serviceRouter);
 app.use("/api/incidents", incidentRouter);

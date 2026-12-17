@@ -33,6 +33,9 @@ const serviceSchema = new mongoose.Schema(
       enum: ["unknown", "healthy", "degraded", "failed"],
       default: "unknown",
     },
+    seedReady: { type: Boolean, select: false },
+    workspace: { type: String, index: true, select: false },
+    expiresAt: { type: Date, expires: 0, select: false },
     isDemo: { type: Boolean, default: false },
     dependencies: [
       {

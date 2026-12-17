@@ -1,3 +1,4 @@
+import { scope } from "../middleware/workspace.js";
 import { Incident } from "../models/Incident.js";
 import { Service } from "../models/Service.js";
 import { ApiError } from "../utils/ApiError.js";
@@ -7,7 +8,7 @@ import { selectRemediationPlaybook } from "./remediationPlaybooks.js";
 async function findDemoIncident(incidentId) {
   const incident = await Incident.findOne({
     _id: incidentId,
-    isDemo: true,
+    ...scope(true),
   });
   if (!incident) {
     throw new ApiError(404, "DEMO_INCIDENT_NOT_FOUND", "Demo incident not found");
@@ -129,7 +130,7 @@ export async function verifyRemediation(incidentId, actionId, result) {
 
   const service = await Service.findOne({
     _id: incident.serviceId,
-    isDemo: true,
+    ...scope(true),
   });
   if (!service) {
     throw new ApiError(

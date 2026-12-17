@@ -1,3 +1,4 @@
+import { isPublicDemoDeployment } from "../middleware/publicDemo.js";
 import { Router } from "express";
 import { getDatabaseStatus } from "../config/database.js";
 
@@ -8,6 +9,7 @@ router.get("/", (_request, response) => {
   response.status(database === "connected" ? 200 : 503).json({
     status: database === "connected" ? "ok" : "unavailable",
     database,
+    ...(isPublicDemoDeployment() ? { publicDemo: true } : {}),
   });
 });
 

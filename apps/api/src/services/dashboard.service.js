@@ -1,3 +1,4 @@
+import { scope } from "../middleware/workspace.js";
 import { Incident } from "../models/Incident.js";
 import {
   formatDashboardSummary,
@@ -10,7 +11,7 @@ export async function getDashboardSummary(query) {
 
   const [incidentGroups, resolutionRows, occurrenceRows] = await Promise.all([
     Incident.aggregate([
-      { $match: { isDemo: { $ne: true }, createdAt: range } },
+      { $match: { ...scope(), createdAt: range } },
       {
         $facet: {
           statusRows: [
@@ -25,7 +26,7 @@ export async function getDashboardSummary(query) {
     Incident.aggregate([
       {
         $match: {
-          isDemo: { $ne: true },
+          ...scope(),
           status: "resolved",
           resolvedAt: range,
         },
@@ -44,7 +45,7 @@ export async function getDashboardSummary(query) {
       },
     ]),
     Incident.aggregate([
-      { $match: { isDemo: { $ne: true } } },
+      { $match: { ...scope() } },
       { $unwind: "$activity" },
       {
         $match: {

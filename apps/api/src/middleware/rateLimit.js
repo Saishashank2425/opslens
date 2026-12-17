@@ -2,6 +2,7 @@ import { ApiError } from "../utils/ApiError.js";
 
 export function createRateLimiter({
   limit = 6,
+  demo = false,
   windowMs = 60_000,
   maxClients = 1000,
 } = {}) {
@@ -19,8 +20,8 @@ export function createRateLimiter({
       return next(
         new ApiError(
           429,
-          "ASSISTANT_RATE_LIMITED",
-          "Incident assistant is temporarily busy; try again shortly",
+          demo ? "DEMO_RATE_LIMITED" : "ASSISTANT_RATE_LIMITED",
+          demo ? "Demo busy. Retry in a minute." : "Incident assistant is temporarily busy; try again shortly",
         ),
       );
     }
@@ -32,8 +33,8 @@ export function createRateLimiter({
       return next(
         new ApiError(
           429,
-          "ASSISTANT_RATE_LIMITED",
-          "Incident assistant request limit reached; try again shortly",
+          demo ? "DEMO_RATE_LIMITED" : "ASSISTANT_RATE_LIMITED",
+          demo ? "Demo busy. Retry in a minute." : "Incident assistant request limit reached; try again shortly",
         ),
       );
     }

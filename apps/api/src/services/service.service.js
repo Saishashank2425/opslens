@@ -1,3 +1,4 @@
+import { scope, ownership, scopedSlug } from "../middleware/workspace.js";
 import mongoose from "mongoose";
 import { Incident } from "../models/Incident.js";
 import { Service } from "../models/Service.js";
@@ -37,7 +38,7 @@ async function validateDependencies(serviceId, dependencyIds) {
 
   const existingServices = await Service.find({
     _id: { $in: normalizedIds },
-    isDemo: { $ne: true },
+    ...scope(),
   })
     .select("_id")
     .lean();
@@ -45,7 +46,7 @@ async function validateDependencies(serviceId, dependencyIds) {
     throw new ApiError(400, "DEPENDENCY_NOT_FOUND", "One or more dependencies do not exist");
   }
 
-  const graph = await Service.find({ isDemo: { $ne: true } })
+  const graph = await Service.find({ ...scope() })
     .select("_id dependencies")
     .lean();
   if (introducesDependencyCycle(serviceId, normalizedIds, graph)) {
@@ -54,7 +55,7 @@ async function validateDependencies(serviceId, dependencyIds) {
 }
 
 export async function listServices() {
-  return Service.find({ isDemo: { $ne: true } })
+  return Service.find({ ...scope() })
     .select("name slug description team healthStatus dependencies createdAt updatedAt")
     .populate("dependencies", "name slug")
     .sort({ name: 1 });
@@ -63,7 +64,7 @@ export async function listServices() {
 export async function getService(id) {
   const service = await Service.findOne({
     _id: id,
-    isDemo: { $ne: true },
+    ...scope(),
   }).populate("dependencies", "name slug");
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
@@ -79,7 +80,8 @@ export async function createService(input) {
 
   const service = new Service({
     name: input.name.trim(),
-    slug,
+    slug: scopedSlug(slug),
+    ...ownership(),
     description: input.description ?? "",
     team: input.team ?? "",
     dependencies: input.dependencies ?? [],
@@ -95,7 +97,7 @@ export async function createService(input) {
 }
 
 export async function updateService(id, input) {
-  const service = await Service.findOne({ _id: id, isDemo: { $ne: true } });
+  const service = await Service.findOne({ _id: id, ...scope() });
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
@@ -110,7 +112,7 @@ export async function updateService(id, input) {
       throw new ApiError(400, "INVALID_SERVICE_NAME", "Name must contain letters or numbers");
     }
     service.name = input.name.trim();
-    service.slug = slug;
+    if (!service.slug.includes(":opslens-demo-")) service.slug = scopedSlug(slug);
   }
   if (input.description !== undefined) {
     service.description = input.description;
@@ -128,7 +130,7 @@ export async function updateService(id, input) {
 }
 
 export async function deleteService(id) {
-  const service = await Service.findOne({ _id: id, isDemo: { $ne: true } });
+  const service = await Service.findOne({ _id: id, ...scope() });
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
@@ -149,13 +151,13 @@ export async function deleteService(id) {
 export async function getBlastRadius(id) {
   const service = await Service.findOne({
     _id: id,
-    isDemo: { $ne: true },
+    ...scope(),
   }).select("name slug").lean();
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
 
-  const services = await Service.find({ isDemo: { $ne: true } })
+  const services = await Service.find({ ...scope() })
     .select("_id name dependencies")
     .lean();
   return {

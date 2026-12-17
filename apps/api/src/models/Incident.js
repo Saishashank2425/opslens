@@ -45,6 +45,8 @@ const remediationActionSchema = new mongoose.Schema(
 
 const incidentSchema = new mongoose.Schema(
   {
+    workspace: { type: String, index: true, select: false },
+    expiresAt: { type: Date, expires: 0, select: false },
     isDemo: { type: Boolean, default: false },
     serviceId: {
       type: mongoose.Schema.Types.ObjectId,
