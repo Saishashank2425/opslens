@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as incidentController from "../controllers/incident.controller.js";
 import { validate } from "../middleware/validate.js";
+import { incidentAssistantRateLimit } from "../middleware/rateLimit.js";
 import {
   createIncidentRules,
   incidentIdParam,
@@ -17,6 +18,13 @@ router.get(
   incidentIdParam,
   validate,
   incidentController.timeline,
+);
+router.post(
+  "/:id/assistant",
+  incidentIdParam,
+  validate,
+  incidentAssistantRateLimit,
+  incidentController.explain,
 );
 router.get("/:id", incidentIdParam, validate, incidentController.get);
 router.patch(

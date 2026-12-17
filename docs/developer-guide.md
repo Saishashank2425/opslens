@@ -5,7 +5,8 @@
 - `apps/api/src/app.js` composes Express middleware and routes; `server.js` connects to MongoDB and starts the listener.
 - `apps/api/src/routes/` declares HTTP routes and validation middleware.
 - `apps/api/src/controllers/` translates HTTP requests and responses.
-- `apps/api/src/services/` contains incident, service graph, and analytics rules.
+- `apps/api/src/services/` contains incident, service graph, analytics, demo remediation, and incident assistant rules.
+- `apps/api/src/config/incidentAssistant.js` reads optional Gemini settings without exposing secrets to the frontend.
 - `apps/api/src/models/` defines the Mongoose `Service` and `Incident` schemas.
 - `apps/api/src/validation/` contains request validators.
 - `apps/web/src/api/` contains the browser's API client and endpoint functions.
@@ -14,7 +15,7 @@
 
 ## Request and data flow
 
-The browser calls the functions in `apps/web/src/api/`, which use the shared fetch wrapper in `client.js`. Express registers JSON handling and routes in `app.js`; each route runs request validation before its controller. Controllers call domain services, which query Mongoose models. Errors are normalized by `middleware/errorHandler.js`; unknown paths use `middleware/notFound.js`.
+The browser calls the functions in `apps/web/src/api/`, which use the shared fetch wrapper in `client.js`. Express registers JSON handling and routes in `app.js`; each route runs request validation before its controller. Controllers call domain services, which query Mongoose models. Errors are normalized by `middleware/errorHandler.js`; unknown paths use `middleware/notFound.js`. The incident assistant is read-only: `incidentAssistant.service.js` gathers incident/service/BFS/playbook context, while `incidentAssistantProvider.js` calls Gemini when configured and validates structured output. If Gemini is unavailable, the service returns explicitly labeled rule-based analysis.
 
 `Service.dependencies` stores references to other services. `Incident.serviceId` refers to its owning service and is immutable. Incidents also hold their immutable fingerprint, active-alert occurrence fields, resolution details, and embedded activity timeline. See `models/Service.js`, `models/Incident.js`, `services/incidentRules.js`, and `services/serviceGraph.js`.
 
@@ -31,6 +32,10 @@ The browser calls the functions in `apps/web/src/api/`, which use the shared fet
 
 Dependency validation and blast-radius traversal belong in `apps/api/src/services/serviceGraph.js` and `service.service.js`; analytics calculations belong in `dashboardMetrics.js` and MongoDB aggregation in `dashboard.service.js`. Keep traversal and metric rules unit-testable and preserve UTC `[from,to)` window semantics.
 
+## Extending incident assistant behavior
+
+The Gemini request and its structured output validation are in `apps/api/src/services/incidentAssistantProvider.js`; factual context and the no-provider fallback are in `incidentAssistant.service.js`. Keep credentials on the API, use only existing incident and graph data, retain the explicit hypothesis disclaimer, and do not add model tools or action execution. The route and per-process request limiter are in `routes/incident.routes.js` and `middleware/rateLimit.js`. Provider and service tests live in `apps/api/tests/incidentAssistant*.test.js`.
+
 ## Frontend changes
 
 Keep network handling in `apps/web/src/api/`, feature state and presentation in the relevant page, and genuinely shared presentation in `components/`. Reuse the existing loading, error, empty, and feedback patterns. The API remains authoritative for validation and state transitions.
@@ -41,7 +46,7 @@ Keep network handling in `apps/web/src/api/`, feature state and presentation in 
 
 ## Features not implemented
 
-There is currently no remediation-playbook module or cloud-integration module. Do not treat simulated remediation, AWS operations, authentication, or authorization as existing behavior. If these are later approved, keep remediation rules separate from incident persistence and place any provider-specific integration behind an explicit isolated boundary; never grant real destructive permissions to the demo.
+There is no real cloud-integration module, authentication, or authorization. Remediation playbooks are predefined and demo execution is simulated. The optional incident assistant calls Gemini only when configured and does not take actions. Do not treat simulated remediation or assistant guidance as AWS operations or verified recovery.
 
 ## Common development issues
 

@@ -1,17 +1,27 @@
 import { useEffect, useState } from "react";
+import DemoPage from "./pages/DemoPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import AccessNoticePage from "./pages/AccessNoticePage.jsx";
 import IncidentDetailPage from "./pages/IncidentDetailPage.jsx";
 import IncidentsPage from "./pages/IncidentsPage.jsx";
+import MarketingPage from "./pages/MarketingPage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
+import OpsLensMark from "./components/OpsLensMark.jsx";
 
 const navigation = [
   { id: "dashboard", label: "Overview", key: "01" },
   { id: "incidents", label: "Incidents", key: "02" },
   { id: "services", label: "Services", key: "03" },
+  { id: "demo", label: "Demo", key: "04" },
 ];
 
-export default function App() {
-  const [page, setPage] = useState("dashboard");
+export function WorkspaceApp() {
+  const [page, setPage] = useState(() => {
+    if (typeof window === "undefined") return "dashboard";
+    return new URLSearchParams(window.location.search).get("view") === "demo"
+      ? "demo"
+      : "dashboard";
+  });
   const [selectedIncident, setSelectedIncident] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [createSignal, setCreateSignal] = useState(0);
@@ -61,14 +71,14 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <button className="brand-lockup" onClick={() => navigate("dashboard")}>
-          <span className="brand-mark">O</span>
+          <OpsLensMark compact />
           <span className="brand-name">Ops<span>Lens</span></span>
         </button>
         <div className="workspace-switcher">
-          <span className="workspace-avatar">F</span>
+          <span className="workspace-avatar">D</span>
           <span className="workspace-copy">
-            <strong>OpsLens workspace</strong>
-            <small>Incident operations</small>
+            <strong>Demo workspace</strong>
+            <small>Local simulation only</small>
           </span>
           <span className="workspace-chevron" aria-hidden="true">⌄</span>
         </div>
@@ -102,15 +112,15 @@ export default function App() {
       <main className="main-panel">
         <header className="topbar">
           <div className="breadcrumbs">
-            <span>Workspace</span>
+            <a href="/">OpsLens</a>
             <span className="breadcrumb-separator">/</span>
             <strong>
               {selectedIncident ? "Incident details" : navigation.find((item) => item.id === page)?.label}
             </strong>
           </div>
           <div className="topbar-right">
-            <span className="local-badge"><span /> Local environment</span>
-            <span className="user-avatar" aria-label="Local demo user">OP</span>
+            <span className="local-badge"><span /> {apiStatus === "connected" ? "Database connected" : apiStatus === "checking" ? "Checking connection" : "Database unavailable"}</span>
+            <a className="workspace-mode-label" href="/signin">No account · Demo mode</a>
           </div>
         </header>
 
@@ -131,19 +141,31 @@ export default function App() {
               onChanged={refreshData}
               onGoServices={() => navigate("services")}
             />
+          ) : page === "demo" ? (
+            <DemoPage onChanged={refreshData} />
           ) : (
             <DashboardPage
               refreshKey={refreshKey}
               onCreateIncident={createIncident}
               onOpenIncident={openIncident}
+              onGoServices={() => navigate("services")}
             />
           )}
         </div>
         <footer className="page-footer">
-          <span>OpsLens incident management</span>
-          <span>Local development · Data may be incomplete</span>
+          <span>OpsLens · Incident operations</span>
+          <span>Simulation only · No infrastructure changes</span>
         </footer>
       </main>
     </div>
   );
+}
+
+export default function App() {
+  const pathname =
+    typeof window === "undefined" ? "/" : window.location.pathname;
+  if (pathname === "/signin") return <AccessNoticePage />;
+  if (pathname === "/register") return <AccessNoticePage registration />;
+  if (pathname.startsWith("/app")) return <WorkspaceApp />;
+  return <MarketingPage />;
 }

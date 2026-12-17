@@ -18,23 +18,31 @@ The root test script runs both workspace suites. CI runs the same three commands
 - Service graph unit tests cover BFS shortest depth, diamond paths, corrupted cycles, and cycle prevention.
 - Incident-rule tests cover fingerprints, allowed transitions, resolution notes, service-scoped active partial index shape, duplicate contention via a stateful model test double, and post-resolution recurrence.
 - Dashboard tests cover defaults, UTC range handling, empty MTTR, occurrence totals, grouping, and the `resolvedAt - firstSeenAt` aggregation.
-- Seed tests verify demo service dependency edges are initialized only on insertion, so rerunning the seed does not overwrite dependency edits.
+- Demo tests cover route validation, isolated seed structure, direct versus indirect BFS impact, incident scoping, rule-based playbook matching, approval-before-execution, and successful/failed simulated verification.
+- Incident assistant unit tests cover optional Gemini configuration, strict structured response validation, incident/BFS/playbook context, provider failure fallback, route ID validation, and bounded per-process rate limiting. Provider tests use a mocked fetch; they do not prove live Gemini inference.
+- Serverless connection tests verify concurrent requests share one pending Mongo connection and a failed connection can be retried. Public-demo guard tests verify Vercel blocks operational routes while leaving demo validation reachable. Vercel config tests cover API-before-SPA routing, preserved API prefixes, workspace build commands, and SPA fallback.
+- Seed tests verify demo service dependency edges are initialized only on insertion, reserved slug collisions do not claim operational records, and rerunning the seed does not overwrite dependency edits.
 - Web smoke tests server-render the app shell and incident-page loading states; production build checks the full JSX/CSS bundle. Interactive browser-level form/error testing is not configured in this assessment build.
+- Service-topology rendering tests verify actual dependency edges, focusable button semantics, and the explicit unknown state when monitoring is not connected. Keyboard interaction has not been browser-tested.
 - `apps/api/tests/incident.integration.test.js` runs real MongoDB concurrency, partial-index, and recurrence checks only when deliberately enabled.
 
 ## Atlas integration test isolation
 
-Set `RUN_DB_INTEGRATION=true` in local `.env` to opt in. Setup requires `MONGODB_TEST_URI` to name `opslens_test`, and `config/env.js` enforces the same rule in test mode. Tests create unique test services and fingerprints, then delete only records linked to their generated service IDs. They never clear the database or use `MONGODB_URI`.
+Set `RUN_DB_INTEGRATION=true` in local `.env` to opt in. Setup requires `MONGODB_TEST_URI` to name `opslens_test`, and `config/env.js` enforces the same rule in test mode. Tests create unique test services and fingerprints, then delete only records linked to their generated service IDs. They never clear the database or use `MONGODB_URI`. The test harness fails before connecting if the URI is absent or points to any database other than `opslens_test`.
 
-The normal test run skips live DB tests so DNS/Atlas availability cannot block unrelated unit and UI checks. A skipped integration suite is not evidence that MongoDB behavior was verified. The initial local environment experienced Atlas SRV DNS `ECONNREFUSED`; the optional `DNS_SERVERS` override is available, but a successful live connection still needs to be established separately.
+The normal test run skips live DB tests so DNS/Atlas availability cannot block unrelated unit and UI checks. To run them for one PowerShell session without changing `.env`, use `$env:RUN_DB_INTEGRATION='true'; $env:NODE_ENV='test'; npm test --workspace=apps/api`; the database-name guard remains mandatory. A skipped integration suite is not evidence that MongoDB behavior was verified. A live Gemini request is also distinct from the mocked provider tests and requires an operator-configured `GEMINI_API_KEY`.
 
 ## Manual demo verification
 
 1. Configure Atlas credentials locally; ensure the main URI selects `opslens` and the test URI selects `opslens_test`.
 2. Run `npm run dev`, then check `http://127.0.0.1:3000/api/health`.
-3. Run `npm run seed`; reload the UI and view the demo service graph, incident, and dashboard.
-4. Create two services with a dependency, then use Impact to inspect BFS results.
-5. Create an incident and submit the same fingerprint for the same service again; verify count/timeline increments. Resolve with notes, then submit it again and verify a new incident.
-6. Review dashboard occurrence counts and first-seen MTTR.
+3. Open `http://127.0.0.1:5173/app?view=demo` and initialize the demo workspace. Confirm the eight seeded services are marked simulated and start healthy.
+4. Simulate a database or API failure; check the failed node, direct dependents, indirect potential impact, impact summary, and new incident timeline event.
+5. Generate a duplicate alert and confirm one active incident's occurrence count and duplicate timeline event increase. Simulate another failure scenario to exercise separate incident history.
+6. Request a recovery recommendation, reject it and confirm execution remains unavailable; reset the demo and initialize it again.
+7. Repeat with approval, simulated execution, and a healthy verification. Confirm the incident resolves with notes and the demo service returns to healthy. Test failed verification separately and confirm the incident remains active.
+8. Verify demo incidents do not appear in the operational incidents list or dashboard, and a standard incident creation request cannot target a demo service.
+9. Create two operational services with a dependency, then use Impact to inspect BFS results. Create an incident and submit the same fingerprint twice; resolve it with notes and submit it again to verify recurrence.
+10. Review dashboard occurrence counts and first-seen MTTR.
 
-Do not record manual verification as complete unless it actually occurred.
+Do not record manual verification as complete unless it actually occurred. Browser screenshot review and interactive keyboard testing remain separate checks from the automated React render/build tests.

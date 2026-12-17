@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getDashboardSummary } from "../api/dashboard.js";
 import { listIncidents } from "../api/incidents.js";
+import { listServices } from "../api/services.js";
+import ServiceTopology from "../components/ServiceTopology.jsx";
 import {
   EmptyState,
   LoadingState,
@@ -29,20 +31,31 @@ function MetricCard({ label, value, note, accent }) {
   );
 }
 
-export default function DashboardPage({ refreshKey, onCreateIncident, onOpenIncident }) {
+export default function DashboardPage({
+  refreshKey,
+  onCreateIncident,
+  onOpenIncident,
+  onGoServices,
+}) {
   const [summary, setSummary] = useState(null);
   const [recent, setRecent] = useState([]);
+  const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([getDashboardSummary(), listIncidents({ limit: 5 })])
-      .then(([dashboard, incidents]) => {
+    Promise.all([
+      getDashboardSummary(),
+      listIncidents({ limit: 5 }),
+      listServices(),
+    ])
+      .then(([dashboard, incidents, registeredServices]) => {
         if (!active) return;
         setSummary(dashboard);
         setRecent(incidents.data);
+        setServices(registeredServices);
         setError("");
       })
       .catch((requestError) => {
@@ -65,7 +78,7 @@ export default function DashboardPage({ refreshKey, onCreateIncident, onOpenInci
       <PageHeader
         eyebrow="OPERATIONS OVERVIEW"
         title="Incident command"
-        description="A clear view of service health, alert volume, and resolution trends."
+        description="A clear view of service topology, incident volume, and response metrics."
         action={
           <button className="button button-primary" onClick={onCreateIncident}>
             <span aria-hidden="true">+</span> Create incident
@@ -100,9 +113,14 @@ export default function DashboardPage({ refreshKey, onCreateIncident, onOpenInci
               label="Mean time to resolve"
               value={summary.mttrHours === null ? "—" : `${summary.mttrHours}h`}
               note="Measured from first alert occurrence"
-              accent="metric-accent-violet"
+              accent="metric-accent-blue"
             />
           </div>
+
+          <ServiceTopology
+            services={services}
+            onOpenServices={onGoServices}
+          />
 
           <div className="dashboard-grid">
             <section className="surface-card">

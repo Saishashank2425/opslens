@@ -1,6 +1,7 @@
 node_modules/
 **/node_modules/
 .code0/
+.vercel/
 .env
 .env.*
 !.env.example

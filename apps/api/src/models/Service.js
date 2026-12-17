@@ -28,6 +28,12 @@ const serviceSchema = new mongoose.Schema(
       maxlength: 100,
       default: "",
     },
+    healthStatus: {
+      type: String,
+      enum: ["unknown", "healthy", "degraded", "failed"],
+      default: "unknown",
+    },
+    isDemo: { type: Boolean, default: false },
     dependencies: [
       {
         type: mongoose.Schema.Types.ObjectId,

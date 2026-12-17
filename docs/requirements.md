@@ -14,6 +14,9 @@ Frigga Cloud requested a functional MERN application of the developer's choice. 
 - Analyze transitive dependents by BFS and report shortest dependency depth.
 - Show an incident's chronological activity timeline and root-cause/resolution notes.
 - Dashboard totals include active/resolved incidents, severity/status counts, alert occurrences, duplicates consolidated, and MTTR from firstSeenAt to resolvedAt.
+- Public product pages explain OpsLens and link directly to an account-free interactive demonstration.
+- The e-commerce demonstration initializes demo-scoped services, simulates failure and duplicate alerts, displays direct and indirect BFS impact, persists rule-based recovery recommendations and local decisions, and simulates the Detect → Analyze → Recommend → Approve → Execute → Verify → Resolve workflow. Demo data remains excluded from operational queries.
+- Incident details can request a read-only explanation of persisted incident and BFS impact data. Optional Gemini analysis is environment-configured, structured responses are validated, and a deterministic rule-based fallback works without provider credentials. AI causes remain hypotheses; recommendations never execute actions.
 
 ## Analytics definitions
 
@@ -26,8 +29,9 @@ Dashboard date windows are UTC instants with inclusive `from` and exclusive `to`
 - Keep secrets in ignored `.env`; `.env.example` contains placeholders only. Development database is `opslens`; test database is `opslens_test`.
 - Validate browser and API inputs, cap search and pagination, and use deterministic sorting.
 - Unit/API/UI tests, ESLint, production builds, GitHub Actions, repeatable non-destructive demo seed, and clear documentation.
-- Modular monolith and local assessment/demo boundary; no authentication, real cloud integrations, microservices, LLM integrations, or claims of production readiness.
+- Modular monolith and local assessment/demo boundary; no authentication, real cloud integrations, microservices, or claims of production readiness. Optional Gemini incident analysis is not required for core workflows and sends context externally only when explicitly configured.
+- Demo infrastructure states, metrics, and remediation actions are explicitly simulated. Operational services without monitoring integrations remain `unknown`, not assumed healthy.
 
 ## Completion criteria
 
-Core API and React workflows build; `npm run lint`, `npm test`, and `npm run build` pass; CI runs those commands; test integration uses only `opslens_test`; docs describe routes, semantics, trade-offs, setup, testing, and known limitations; demo data does not clear unrelated collections.
+Core API and React workflows build; `npm run lint`, `npm test`, and `npm run build` pass; CI runs those commands; test integration uses only `opslens_test`; docs describe routes, semantics, trade-offs, setup, testing, and known limitations; demo data does not clear unrelated collections; screenshots and browser-level checks are reported only if actually captured and performed.

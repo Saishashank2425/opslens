@@ -25,8 +25,9 @@
 ## UI
 
 - Provide loading, empty, validation, API-error, and successful-action feedback for data workflows.
-- Use semantic headings/forms/buttons, keyboard-operable controls, accessible dialog labels, and responsive layouts.
+- Use semantic headings/forms/buttons, keyboard-operable controls, labeled dialogs with focus management, reduced-motion support, and responsive layouts.
 - Keep browser-side checks helpful but treat API validation as authoritative.
+- Clearly label simulated demo state and actions. Never present local decisions as authenticated approval or simulated health as live monitoring.
 
 ## Quality and comments
 

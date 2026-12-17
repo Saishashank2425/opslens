@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryString, request } from "../api/client.js";
+import { explainIncident } from "../api/incidents.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,6 +40,31 @@ describe("API client", () => {
     await expect(request("/api/services/example", { method: "DELETE" })).resolves.toBeNull();
     expect(queryString({ q: "api timeout", status: "", page: 2 })).toBe(
       "?q=api+timeout&page=2",
+    );
+  });
+
+  it("requests a read-only incident explanation from the API", async () => {
+    const data = {
+      source: "rule_based",
+      analysis: {
+        explanation: "A service is unavailable.",
+        businessImpact: "Impact is not confirmed.",
+        causeHypotheses: ["A dependency may be unavailable."],
+        investigationSteps: ["Check service health."],
+        recommendedActions: ["Use the approved runbook."],
+      },
+    };
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => ({ data }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(explainIncident("incident-id")).resolves.toEqual(data);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/incidents/incident-id/assistant",
+      expect.objectContaining({ method: "POST" }),
     );
   });
 });

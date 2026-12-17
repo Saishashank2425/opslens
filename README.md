@@ -8,9 +8,9 @@ The application manages service dependencies, consolidates repeated active alert
 
 1. Install Node.js 20.19+ (or 22.12+) and run `npm ci`.
 2. Copy `.env.example` to `.env`, configure separate Atlas URIs for `opslens` and `opslens_test`, then run `npm run dev`.
-3. Open <http://127.0.0.1:5173> and check API readiness at <http://127.0.0.1:3000/api/health>.
+3. Open <http://127.0.0.1:5173> for the product site or <http://127.0.0.1:5173/app?view=demo> to launch the interactive simulation; check API readiness at <http://127.0.0.1:3000/api/health>.
 
-The app requires a reachable MongoDB instance to start. For the demo data, run `npm run seed` after configuring the environment. See the [developer guide](docs/developer-guide.md) for request flow and extension points. No screenshot or demo recording has been captured in this repository yet; browser-level verification remains outstanding.
+The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. No screenshot or demo recording has been captured in this repository yet; browser-level verification remains outstanding.
 
 ## Requirements
 
@@ -45,15 +45,29 @@ The API connects to Atlas and initializes schema indexes before listening; start
 
 If Node.js SRV lookup fails with `querySrv ECONNREFUSED` while Windows `nslookup` succeeds, optionally set `DNS_SERVERS` in `.env` to a comma-separated list of trusted resolver IP addresses, for example `DNS_SERVERS=<resolver-ip>`. Leave it blank/unset to use Node's system DNS. See [the architecture guide](docs/architecture.md#optional-dns-override).
 
+## Product and interactive demo
+
+The public product site explains the OpsLens incident workflow and links directly to the interactive e-commerce simulation. The operational dashboard includes a dependency graph built from registered services; selecting a node runs the existing blast-radius analysis. The simulation uses persisted, demo-scoped service and incident records to demonstrate failure impact, duplicate alert consolidation, rule-based recovery recommendations, simulated operator approval, and verification. Every infrastructure operation is simulated; no cloud credentials or external resources are used.
+
+The assessment build has no authentication or role authorization. Sign-in and registration routes explain this limitation. On Vercel, the API automatically disables operational dashboard, service, and incident endpoints and exposes only the demo-scoped workflow and health check. Demo reset remains available and can affect shared demo records only; this does not add authentication or make the application production-ready.
+
+Incident details include an optional read-only assistant. Without a Gemini API key it provides labeled rule-based guidance; when Gemini is configured, incident details and dependency impact context are sent to Google's Gemini API. Set `GEMINI_API_KEY` locally to enable that provider, and review the disclosure before requesting analysis. The model cannot execute commands or change infrastructure; its cause suggestions are hypotheses.
+
+## Vercel deployment
+
+The repository is configured as one Vercel Services project with an Express API at `/api/*` and a Vite React SPA at `/`. The API uses the existing root npm workspaces and a reusable serverless MongoDB connection. Vercel's `VERCEL=1` environment automatically enables the public-demo boundary; set `PUBLIC_DEMO_MODE=true` explicitly for both Preview and Production as well. This disables operational data routes while leaving the health endpoint and `isDemo`-scoped interactive demo available.
+
+Configure `MONGODB_URI` as a server-only Vercel environment variable selecting the `opslens` database. `GEMINI_API_KEY` is optional and server-only; never use a `VITE_` prefix. Do not configure `MONGODB_TEST_URI` or `RUN_DB_INTEGRATION` in Vercel. Exact service roots, commands, routing, environment scopes, and limitations are in [the Vercel deployment guide](docs/deployment.md). A live URL is intentionally omitted until account authentication, secrets, deployment, and public workflow verification are complete.
+
 ## Demo data
 
-With the API environment configured and Atlas reachable, run:
+With the API environment configured and Atlas reachable, optionally initialize the demo service records from the command line:
 
 ```powershell
 npm run seed
 ```
 
-The seed script inserts only named `OpsLens Demo` services and an active sample incident; it does not clear collections. Service fields and dependency edits are only initialized on insertion, and existing incident status is preserved on reruns.
+The seed script inserts or reuses only the named, demo-marked `OpsLens Demo` services; it does not clear collections or reclassify existing incidents. Reserved slug collisions or non-demo incidents linked to demo services abort initialization before any writes. Service fields and dependency edits are initialized only on insertion, and existing service state and incident status are preserved on reruns. The UI's Initialize demo workspace action uses the same seed and does not create an active incident until a failure is simulated.
 
 ## Quality checks
 
@@ -68,6 +82,8 @@ Unit and HTTP validation tests run without a live MongoDB connection. The integr
 ## Product boundaries and known limitations
 
 - Authentication, authorization, real cloud integrations, production alert ingestion, and multi-tenant isolation are intentionally out of scope.
+- The optional Gemini assistant has no user authentication or authorization boundary, uses a per-process in-memory rate limit, and depends on an external provider when configured. It is not required for the core incident application and is not production-ready.
+- Demo health states, alert events, recovery recommendations, approvals, and verification are simulated; registered operational services default to `unknown` because no live monitoring integration exists.
 - Dependency-cycle checks and service deletion use check-then-write operations; simultaneous edits/deletes can race. The BFS traversal itself is guarded by a visited set.
 - Activity events are embedded in incidents for atomic updates and straightforward timelines; very long histories may eventually require a separate collection.
 - Regex search and graph traversal are designed for a small assessment dataset.
@@ -85,5 +101,6 @@ Unit and HTTP validation tests run without a live MongoDB connection. The integr
 - [Interview guide](docs/interview-guide.md)
 - [Developer learning notes](docs/learning-notes.md)
 - [Progress and verification history](docs/progress.md)
+- [Vercel Services deployment settings](docs/deployment.md)
 - [Actual CodeZero usage activities](docs/code0-usage.md)
 - [Architecture decision records](docs/decisions/)

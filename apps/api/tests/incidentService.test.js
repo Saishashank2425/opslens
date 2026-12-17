@@ -13,7 +13,9 @@ afterEach(() => {
 function installIncidentStore() {
   const activeByKey = new Map();
   const records = [];
-  vi.spyOn(Service, "exists").mockResolvedValue({ _id: "service-a" });
+  vi.spyOn(Service, "findOne").mockReturnValue({
+    select: vi.fn().mockResolvedValue({ _id: "service-a" }),
+  });
   vi.spyOn(Incident, "findOneAndUpdate").mockImplementation(
     async (filter, update) => {
       const key = `${filter.serviceId}:${filter.fingerprint}`;
@@ -103,7 +105,9 @@ describe("createIncident alert consolidation", () => {
 
   it("scopes the same external fingerprint to each service", async () => {
     const { records } = installIncidentStore();
-    vi.spyOn(Service, "exists").mockResolvedValue({ _id: "service-b" });
+    vi.spyOn(Service, "findOne").mockReturnValue({
+      select: vi.fn().mockResolvedValue({ _id: "service-b" }),
+    });
     const input = {
       serviceId: "service-a",
       title: "API timeout",
@@ -114,6 +118,49 @@ describe("createIncident alert consolidation", () => {
     await createIncident({ ...input, serviceId: "service-b" });
 
     expect(records).toHaveLength(2);
+  });
+
+  it("does not allow normal incident creation against demo services", async () => {
+    installIncidentStore();
+    Service.findOne.mockReturnValue({
+      select: vi.fn().mockResolvedValue(null),
+    });
+
+    await expect(
+      createIncident({
+        serviceId: "demo-service",
+        title: "API timeout",
+        severity: "high",
+      }),
+    ).rejects.toMatchObject({ status: 404, code: "SERVICE_NOT_FOUND" });
+
+    expect(Service.findOne).toHaveBeenCalledWith({
+      _id: "demo-service",
+      isDemo: { $ne: true },
+    });
+    expect(Incident.create).not.toHaveBeenCalled();
+  });
+
+  it("creates and deduplicates incidents in the explicit demo scope", async () => {
+    const { records } = installIncidentStore();
+    Service.findOne.mockReturnValue({
+      select: vi.fn().mockResolvedValue({ _id: "demo-service" }),
+    });
+    const input = {
+      serviceId: "demo-service",
+      title: "Database unavailable",
+      severity: "critical",
+      fingerprint: "demo-database-down",
+    };
+
+    await createIncident(input, { isDemo: true });
+
+    expect(records[0].isDemo).toBe(true);
+    expect(Incident.findOneAndUpdate.mock.calls[0][0]).toMatchObject({
+      serviceId: "demo-service",
+      fingerprint: "demo-database-down",
+      isDemo: true,
+    });
   });
 });
 
@@ -126,7 +173,7 @@ describe("updateIncident resolution notes", () => {
       activity: [],
       save: vi.fn(),
     };
-    vi.spyOn(Incident, "findById").mockResolvedValueOnce(incident);
+    vi.spyOn(Incident, "findOne").mockResolvedValueOnce(incident);
 
     await expect(
       updateIncident("incident-a", { resolutionNotes: "  " }),

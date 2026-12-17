@@ -20,6 +20,12 @@ export async function getIncidentTimeline(id) {
   return (await request(`/api/incidents/${id}/timeline`)).data;
 }
 
+export async function explainIncident(id) {
+  return (await request(`/api/incidents/${id}/assistant`, {
+    method: "POST",
+  })).data;
+}
+
 export async function updateIncident(id, values) {
   return (await request(`/api/incidents/${id}`, {
     method: "PATCH",

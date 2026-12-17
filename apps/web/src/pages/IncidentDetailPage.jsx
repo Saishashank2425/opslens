@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   deleteIncident,
+  explainIncident,
   getIncident,
   getIncidentTimeline,
   updateIncident,
@@ -38,6 +39,9 @@ export default function IncidentDetailPage({ id, onBack, onChanged }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [assistant, setAssistant] = useState(null);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [assistantError, setAssistantError] = useState("");
 
   async function loadIncident() {
     setLoading(true);
@@ -65,6 +69,8 @@ export default function IncidentDetailPage({ id, onBack, onChanged }) {
   }
 
   useEffect(() => {
+    setAssistant(null);
+    setAssistantError("");
     loadIncident();
   }, [id]);
 
@@ -98,6 +104,18 @@ export default function IncidentDetailPage({ id, onBack, onChanged }) {
       onBack();
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function explain() {
+    setAssistantLoading(true);
+    setAssistantError("");
+    try {
+      setAssistant(await explainIncident(id));
+    } catch (requestError) {
+      setAssistantError(requestError.message);
+    } finally {
+      setAssistantLoading(false);
     }
   }
 
@@ -138,6 +156,57 @@ export default function IncidentDetailPage({ id, onBack, onChanged }) {
       />
       {error && <Notice>{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
+      <section className="surface-card incident-assistant" aria-labelledby="assistant-title">
+        <div className="assistant-heading">
+          <div>
+            <p className="eyebrow">INCIDENT ASSISTANT</p>
+            <h2 id="assistant-title">Explain this incident</h2>
+          </div>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={explain}
+            disabled={assistantLoading}
+          >
+            {assistantLoading ? "Analyzing..." : "Explain incident"}
+          </button>
+        </div>
+        <p className="assistant-disclosure">
+          Read-only guidance from incident and dependency data. If Gemini is configured, this context is sent to Google; otherwise, OpsLens uses a local rule-based explanation. Causes are hypotheses, not confirmed root causes.
+        </p>
+        {assistantError && <Notice>{assistantError}</Notice>}
+        {assistant && (
+          <div className="assistant-result" aria-live="polite">
+            <p className="assistant-source">
+              {assistant.source === "gemini" ? "Gemini analysis" : "Rule-based fallback"}
+            </p>
+            <div className="assistant-summary">
+              <section>
+                <h3>What happened</h3>
+                <p>{assistant.analysis.explanation}</p>
+              </section>
+              <section>
+                <h3>Potential impact</h3>
+                <p>{assistant.analysis.businessImpact}</p>
+              </section>
+            </div>
+            <div className="assistant-columns">
+              <section>
+                <h3>Possible causes · hypotheses</h3>
+                <ul>{assistant.analysis.causeHypotheses.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+              </section>
+              <section>
+                <h3>Prioritized investigation</h3>
+                <ol>{assistant.analysis.investigationSteps.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ol>
+              </section>
+              <section>
+                <h3>Recommended recovery</h3>
+                <ul>{assistant.analysis.recommendedActions.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+              </section>
+            </div>
+          </div>
+        )}
+      </section>
       <div className="detail-grid">
         <section className="surface-card detail-main">
           <div className="section-heading">

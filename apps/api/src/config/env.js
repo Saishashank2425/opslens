@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
+import { getIncidentAssistantConfig } from "./incidentAssistant.js";
 
 const rootEnvPath = fileURLToPath(new URL("../../../../.env", import.meta.url));
 dotenv.config({ path: rootEnvPath });
@@ -52,8 +53,11 @@ const dnsServers = (process.env.DNS_SERVERS ?? "")
   .map((server) => server.trim())
   .filter(Boolean);
 
+const incidentAssistantConfig = getIncidentAssistantConfig();
+
 export const config = {
   mongoUri,
   port,
   dnsServers,
+  ...incidentAssistantConfig,
 };

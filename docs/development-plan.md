@@ -19,8 +19,12 @@ The approved plan divides implementation so each domain can be understood and ve
 2. **Service domain:** Service model, layered REST endpoints, validation, normalized unique slug, directed dependency graph, cycle checks and BFS blast radius.
 3. **Incident domain:** Incident model and active-only compound partial unique index, race-safe deduplication, recurrence after resolution, immutable identity, allowed lifecycle transitions, notes and timeline.
 4. **Dashboard:** UTC `[from,to)` windows, alert occurrence event counts, status/severity groups, and MTTR from firstSeenAt to resolvedAt.
-5. **Frontend:** React screens for the dashboard, service catalog/dependency editor/impact, incident filters/create/detail/update/delete and activity timeline.
-6. **Delivery:** unit/HTTP/UI tests, opt-in Atlas integration tests, CI workflow, seed script, security controls, documentation and architecture decision records.
+5. **Frontend:** React screens for the dashboard, service catalog/dependency editor/impact, incident filters/create/detail/update/delete and activity timeline. A later visual-design extension adds the public product site and an interactive demo page.
+6. **Delivery:** unit/HTTP/UI tests, opt-in Atlas integration tests, CI workflow, seed script, security controls, documentation and architecture decision records. The visual-design extension adds demo route tests and documents its API boundary.
+
+## Visual experience extension
+
+The public landing page uses an original OpsLens identity, dark infrastructure-focused visual system, responsive SVG illustrations, interactive failure/alert explanations, and direct demo access. The operational dashboard renders the registered service graph and calls the existing blast-radius API when a node is selected. `/signin` and `/register` disclose that authentication is not implemented. The interactive e-commerce environment uses persisted demo-scoped service and incident records, including failure simulation, direct/indirect BFS impact, active-alert consolidation, rule-based remediation, simulated approval/execution, and verification. None of these actions call a real cloud provider. Browser screenshot inspection was not available during this implementation and is not claimed.
 
 ## Deliberately deferred
 

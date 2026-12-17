@@ -8,24 +8,29 @@
 | 2. Services | Complete | Service CRUD, dependency validation/cycle prevention, delete conflicts, BFS blast radius. |
 | 3. Incidents | Complete | Active-only service-scoped partial index, race-safe deduplication, lifecycle, notes, timeline, CRUD/search. |
 | 4. Analytics | Complete | UTC `[from,to)` windows, status/severity groups, occurrence totals, first-seen MTTR. |
-| 5. Frontend | Complete | Responsive React dashboard, service/impact workflows, incident list/create/detail/update/delete. |
-| 6. Delivery | Complete; external verification outstanding | Tests, CI, seed, documentation, dependency audit remediation, final security review. |
+| 5. Frontend and product site | Implemented; visual inspection outstanding | Responsive marketing storytelling, original interactive SVG scenes, operational dependency graph, no-auth notices, and backend-backed simulated e-commerce demo. |
+| 6. Optional incident assistant | Implemented; live provider/browser verification outstanding | Read-only Gemini analysis with structured validation, rule-based fallback, API rate limit, incident-detail UI, and documentation. |
+| 7. Delivery | Configuration prepared; external deployment pending | Vercel Services config and local production boundaries are implemented. Account authentication, encrypted environment variables, live deployment, and browser verification remain outstanding. |
 
-## Final automated verification
+## Latest automated verification
 
+- `$env:RUN_DB_INTEGRATION='true'; $env:NODE_ENV='test'; npm test --workspace=apps/api`: 71 passed, 0 skipped. The three incident integration cases and the demo workflow integration ran against the isolated `opslens_test` database.
+- `npm test --workspace=apps/web`: 8 passed.
 - `npm run lint`: passed.
-- `npm test`: API 28 passed and 3 opt-in Atlas integration tests skipped; web 5 passed.
 - `npm run build`: passed API syntax checks and Vite production build.
-- Earlier `npm audit --json`: 0 vulnerabilities at the time it was run; dependency audit was not repeated during final publication.
-- Final secret-pattern scan matched only dummy `example.invalid` DNS test fixtures. `.env` is ignored and has no tracked Git history.
-- All API test-database connections are guarded to require `opslens_test`; integration tests are opt-in and clean up only their own generated service/incident records.
-- `main` was published to GitHub and verified against the remote reference.
-- A regression test now verifies that resolution notes cannot be cleared after an incident is resolved.
+- Assistant tests mock Gemini and verify context mapping, strict output validation, fallback behavior, timeout abort, route validation, request limiting, and that the API key is sent only in the authentication header. No live Gemini inference is claimed.
+- New API tests verify Vercel connection reuse/retry, fail-closed operational route protection, reserved demo slug collision handling, production config without test DB credentials, and routing configuration.
+- Live demo integration ran initialize → failure → duplicate consolidation → simulated remediation/verification → incident resolution → persistence → reset, entirely in `opslens_test`.
+- New web smoke coverage verifies the product site, demo entry point, and operational dependency graph render. Tests do not exercise a live browser session.
+- `git diff --check` passed. The Vercel service-root workspace build commands were verified locally; Vercel CLI is not installed.
 
 ## External verification outstanding
 
-- `npm run dev` served Vite with HTTP 200, but backend startup failed with `ECONNREFUSED` during Atlas DNS resolution. API did not listen, so a connected `/api/health`, actual Atlas partial-index/concurrency tests, seed execution, and end-to-end browser data flow remain unverified. Optional `DNS_SERVERS` is available but a successful connection has not been demonstrated.
-- No browser-based visual/keyboard review was available; the UI has a responsive production build and a server-rendered app shell test. The modal does not yet trap/restore focus or close on Escape.
-- Interactive frontend form, retry, and API error states are not browser-tested; the suite currently verifies server-rendered initial loading states without adding a DOM testing dependency.
-- The requested simulated remediation workflow is not implemented. The development branch labeled visual redesign also did not contain a finished visual redesign.
-- The reviewer experience still lacks captured screenshots or a demo recording. Authentication, real cloud integrations, and production deployment remain intentionally out of scope.
+- Live MongoDB tests now pass against `opslens_test`; no destructive test used the `opslens` runtime database.
+- The reference page was inspected through its fetched content; it presents cold-chain monitoring. No reference screenshots were available in the session. No browser screenshot or responsive keyboard inspection was available. The responsive CSS, reduced-motion styles, accessible SVG descriptions, and modal focus/escape behavior are implemented, but not visually verified at the requested viewport sizes.
+- Interactive frontend loading/error workflows, the assistant UI, and demo workflow have not been verified in a real browser in this task.
+- Live Gemini inference remains unverified. The application expects `GEMINI_API_KEY`; an earlier security review reported an unused `AI_API_KEY` variable in ignored local `.env`. Its value was not read or copied. Configure `GEMINI_API_KEY` privately to test live provider mode; if the unused value is real, rotate it.
+- The Gemini key-in-URL finding was fixed by sending it in `x-goog-api-key` and covered by a regression test. The second review found legacy incident reclassification during demo seeding; initialization now rejects conflicts and never reclassifies incidents. The follow-up review confirmed the fix and found no remaining or new source/test vulnerabilities.
+- Root `vercel.json`, serverless Express entry, reusable MongoDB connection, public-demo safeguards, same-origin API routing, SPA fallback, and deployment documentation are present. No public deployment has been tested or claimed: Vercel CLI is absent, and account authentication/environment secrets must be configured.
+- README screenshots and a demo recording have not been captured; none are claimed.
+- Authentication, real cloud integrations, production deployment, and real infrastructure remediation remain intentionally out of scope.

@@ -10,7 +10,7 @@ export async function getDashboardSummary(query) {
 
   const [incidentGroups, resolutionRows, occurrenceRows] = await Promise.all([
     Incident.aggregate([
-      { $match: { createdAt: range } },
+      { $match: { isDemo: { $ne: true }, createdAt: range } },
       {
         $facet: {
           statusRows: [
@@ -25,6 +25,7 @@ export async function getDashboardSummary(query) {
     Incident.aggregate([
       {
         $match: {
+          isDemo: { $ne: true },
           status: "resolved",
           resolvedAt: range,
         },
@@ -43,6 +44,7 @@ export async function getDashboardSummary(query) {
       },
     ]),
     Incident.aggregate([
+      { $match: { isDemo: { $ne: true } } },
       { $unwind: "$activity" },
       {
         $match: {

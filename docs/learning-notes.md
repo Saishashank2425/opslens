@@ -18,6 +18,8 @@ A Mongoose schema describes a document and its constraints; a model provides ope
 
 React components are functions that return UI descriptions (JSX). `useState` holds local UI state; `useEffect` loads data or synchronizes with an external API. Vite serves source during local development and bundles it for production. The browser never connects directly to MongoDB; it calls the Express API.
 
+The interactive demo is not frontend-only mock state: its requests call the same API and persistence layer as the application. An `isDemo` scope separates demo services/incidents from operational queries, while explicit simulated actions update only the demo records. This distinction makes it possible to demonstrate a realistic workflow without credentials or real infrastructure changes.
+
 ## Graph traversal and monitoring metrics
 
 Dependency references form a directed graph. BFS uses a queue and visited set to find shortest downstream dependency depth in `O(V + E)`. Dashboard aggregations run close to stored data in MongoDB. UTC instants and `[from,to)` boundaries avoid ambiguous local-time inclusivity. MTTR is defined by the incident's first alert observation, not by record creation time.

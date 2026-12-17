@@ -23,7 +23,7 @@ databaseSuite("MongoDB incident integration", () => {
       { name: `${testId} Service B`, slug: `${testId}-b` },
     ]);
     serviceIds = services.map((service) => service._id);
-  });
+  }, 30000);
 
   afterAll(async () => {
     if (serviceIds.length > 0) {
@@ -31,7 +31,7 @@ databaseSuite("MongoDB incident integration", () => {
       await Service.deleteMany({ _id: { $in: serviceIds } });
     }
     await mongoose.disconnect();
-  });
+  }, 30000);
 
   it("consolidates concurrent duplicate alerts and appends every event", async () => {
     const input = {
@@ -53,7 +53,7 @@ databaseSuite("MongoDB incident integration", () => {
     expect(incidents[0].occurrenceCount).toBe(8);
     expect(incidents[0].activity).toHaveLength(8);
     expect(results.filter((result) => result.isDuplicate)).toHaveLength(7);
-  });
+  }, 30000);
 
   it("creates a fresh record when the same alert recurs after resolution", async () => {
     const input = {
@@ -75,7 +75,7 @@ databaseSuite("MongoDB incident integration", () => {
       String(initial.incident._id),
     );
     expect(recurrence.incident.occurrenceCount).toBe(1);
-  });
+  }, 30000);
 
   it("scopes identical external fingerprints to separate services", async () => {
     const fingerprint = `${testId}:service-scope`;
@@ -95,5 +95,5 @@ databaseSuite("MongoDB incident integration", () => {
 
     expect(first.isDuplicate).toBe(false);
     expect(second.isDuplicate).toBe(false);
-  });
+  }, 30000);
 });

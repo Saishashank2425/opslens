@@ -10,8 +10,42 @@ const activitySchema = new mongoose.Schema(
   { _id: false },
 );
 
+const remediationActionSchema = new mongoose.Schema(
+  {
+    playbookId: { type: String, required: true },
+    isSimulation: { type: Boolean, default: true, immutable: true },
+    title: { type: String, required: true },
+    problemDescription: { type: String, required: true },
+    recommendedAction: { type: String, required: true },
+    riskLevel: { type: String, enum: ["low", "medium", "high"], required: true },
+    requiredPermissions: { type: [String], default: [] },
+    expectedRecoveryOutcome: { type: String, required: true },
+    verificationSteps: { type: [String], default: [] },
+    status: {
+      type: String,
+      enum: [
+        "recommended",
+        "approved",
+        "rejected",
+        "executed",
+        "verified",
+        "verification_failed",
+      ],
+      required: true,
+    },
+    decisionBy: { type: String, default: "" },
+    outcome: { type: String, default: "" },
+    recommendedAt: { type: Date, required: true },
+    decidedAt: { type: Date, default: null },
+    executedAt: { type: Date, default: null },
+    verifiedAt: { type: Date, default: null },
+  },
+  { timestamps: false },
+);
+
 const incidentSchema = new mongoose.Schema(
   {
+    isDemo: { type: Boolean, default: false },
     serviceId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Service",
@@ -46,6 +80,7 @@ const incidentSchema = new mongoose.Schema(
     resolutionNotes: { type: String, trim: true, maxlength: 5000, default: "" },
     resolvedAt: { type: Date, default: null },
     activity: { type: [activitySchema], default: [] },
+    remediationActions: { type: [remediationActionSchema], default: [] },
   },
   { timestamps: true },
 );

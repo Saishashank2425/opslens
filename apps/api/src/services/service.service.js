@@ -37,6 +37,7 @@ async function validateDependencies(serviceId, dependencyIds) {
 
   const existingServices = await Service.find({
     _id: { $in: normalizedIds },
+    isDemo: { $ne: true },
   })
     .select("_id")
     .lean();
@@ -44,21 +45,26 @@ async function validateDependencies(serviceId, dependencyIds) {
     throw new ApiError(400, "DEPENDENCY_NOT_FOUND", "One or more dependencies do not exist");
   }
 
-  const graph = await Service.find().select("_id dependencies").lean();
+  const graph = await Service.find({ isDemo: { $ne: true } })
+    .select("_id dependencies")
+    .lean();
   if (introducesDependencyCycle(serviceId, normalizedIds, graph)) {
     throw new ApiError(400, "DEPENDENCY_CYCLE", "This change would create a dependency cycle");
   }
 }
 
 export async function listServices() {
-  return Service.find()
-    .select("name slug description team dependencies createdAt updatedAt")
+  return Service.find({ isDemo: { $ne: true } })
+    .select("name slug description team healthStatus dependencies createdAt updatedAt")
     .populate("dependencies", "name slug")
     .sort({ name: 1 });
 }
 
 export async function getService(id) {
-  const service = await Service.findById(id).populate("dependencies", "name slug");
+  const service = await Service.findOne({
+    _id: id,
+    isDemo: { $ne: true },
+  }).populate("dependencies", "name slug");
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
@@ -89,7 +95,7 @@ export async function createService(input) {
 }
 
 export async function updateService(id, input) {
-  const service = await Service.findById(id);
+  const service = await Service.findOne({ _id: id, isDemo: { $ne: true } });
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
@@ -122,7 +128,7 @@ export async function updateService(id, input) {
 }
 
 export async function deleteService(id) {
-  const service = await Service.findById(id);
+  const service = await Service.findOne({ _id: id, isDemo: { $ne: true } });
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
@@ -141,12 +147,17 @@ export async function deleteService(id) {
 }
 
 export async function getBlastRadius(id) {
-  const service = await Service.findById(id).select("name slug").lean();
+  const service = await Service.findOne({
+    _id: id,
+    isDemo: { $ne: true },
+  }).select("name slug").lean();
   if (!service) {
     throw new ApiError(404, "SERVICE_NOT_FOUND", "Service not found");
   }
 
-  const services = await Service.find().select("_id name dependencies").lean();
+  const services = await Service.find({ isDemo: { $ne: true } })
+    .select("_id name dependencies")
+    .lean();
   return {
     service,
     affectedServices: getAffectedServices(id, services).sort(

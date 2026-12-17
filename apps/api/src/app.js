@@ -3,7 +3,12 @@ import express from "express";
 import helmet from "helmet";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
+import {
+  createPublicDemoGuard,
+  isPublicDemoDeployment,
+} from "./middleware/publicDemo.js";
 import dashboardRouter from "./routes/dashboard.routes.js";
+import demoRouter from "./routes/demo.routes.js";
 import healthRouter from "./routes/health.routes.js";
 import incidentRouter from "./routes/incident.routes.js";
 import serviceRouter from "./routes/service.routes.js";
@@ -14,7 +19,12 @@ app.use(helmet());
 app.use(cors({ origin: "http://127.0.0.1:5173" }));
 app.use(express.json({ limit: "100kb" }));
 app.use("/api/health", healthRouter);
+app.use(
+  ["/api/dashboard", "/api/services", "/api/incidents"],
+  createPublicDemoGuard(isPublicDemoDeployment()),
+);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/demo", demoRouter);
 app.use("/api/services", serviceRouter);
 app.use("/api/incidents", incidentRouter);
 app.use(notFoundHandler);
