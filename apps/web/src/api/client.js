@@ -9,19 +9,35 @@ export class ApiError extends Error {
 }
 
 export async function request(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
+  const signal = options.signal ?? AbortSignal.timeout(30000);
+  let response;
+  let payload;
+  try {
+    response = await fetch(path, {
+      signal,
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
 
-  if (response.status === 204) {
-    return null;
+    if (response.status === 204) {
+      return null;
+    }
+
+    payload = await response.json().catch(() => null);
+    signal.throwIfAborted();
+  } catch (error) {
+    if (signal.reason?.name === "TimeoutError") {
+      throw new ApiError("The API took too long to respond. Refresh to check the latest state.", 0, "TIMEOUT");
+    }
+    if (signal.aborted) throw error;
+    throw new ApiError("Cannot reach the API. Check your connection and try again.", 0, "NETWORK_ERROR");
   }
-
-  const payload = await response.json().catch(() => null);
+  if (response.ok && payload === null) {
+    throw new ApiError("Invalid API response. Check the API deployment and routing.", response.status, "INVALID_RESPONSE");
+  }
   if (!response.ok) {
     throw new ApiError(
       payload?.error?.message ?? "The request could not be completed",

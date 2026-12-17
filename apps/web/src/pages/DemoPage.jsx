@@ -10,6 +10,7 @@ import {
   simulateDuplicateAlert,
   verifyRemediation,
 } from "../api/demo.js";
+import Modal from "../components/Modal.jsx";
 import DemoInfrastructureGraph from "../components/DemoInfrastructureGraph.jsx";
 import { EmptyState, LoadingState, Notice, PageHeader } from "../components/Feedback.jsx";
 
@@ -59,12 +60,15 @@ export default function DemoPage({ onChanged }) {
   const [scenario, setScenario] = useState(scenarios[0].id);
   const [selectedIncidentId, setSelectedIncidentId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   async function loadWorkspace() {
     setLoading(true);
+    setError("");
+    setNotice("");
     try {
       const state = await getDemoWorkspace();
       setWorkspace(state);
@@ -73,8 +77,8 @@ export default function DemoPage({ onChanged }) {
           ? current
           : state.incidents[0]?._id ?? null,
       );
-      setError("");
     } catch (requestError) {
+      setWorkspace(null);
       setError(requestError.message);
     } finally {
       setLoading(false);
@@ -120,8 +124,7 @@ export default function DemoPage({ onChanged }) {
       const result = await action();
       const createdIncidentId = result?.incident?._id;
       if (createdIncidentId) setSelectedIncidentId(createdIncidentId);
-      const nextState = await getDemoWorkspace();
-      setWorkspace(nextState);
+      await loadWorkspace();
       setNotice(successMessage);
       onChanged();
     } catch (requestError) {
@@ -145,6 +148,7 @@ export default function DemoPage({ onChanged }) {
   }
 
   async function resetDemo() {
+    setConfirmReset(false);
     setBusy(true);
     setError("");
     setNotice("");
@@ -173,13 +177,22 @@ export default function DemoPage({ onChanged }) {
         title="Interactive demo"
         description="Walk through an infrastructure failure using persisted OpsLens incident and dependency workflows."
         action={
-          workspace?.initialized ? (
-            <button className="button button-secondary" disabled={busy} onClick={resetDemo}>
+          workspace?.initialized && !loading ? (
+            <button className="button button-secondary" disabled={busy} onClick={() => setConfirmReset(true)}>
               Reset demo
             </button>
           ) : null
         }
       />
+      {confirmReset && (
+        <Modal title="Reset the shared demo?" onClose={() => setConfirmReset(false)}>
+          <p>This clears demo incidents and restores demo services for everyone using this workspace. Operational records stay unchanged.</p>
+          <div className="form-actions">
+            <button className="button button-secondary" onClick={() => setConfirmReset(false)}>Cancel</button>
+            <button className="button button-primary" onClick={resetDemo}>Reset shared demo</button>
+          </div>
+        </Modal>
+      )}
       <Notice tone="info">
         Simulation only. No cloud resources or external infrastructure are changed. Demo records are isolated from the main dashboard.
       </Notice>
@@ -191,7 +204,15 @@ export default function DemoPage({ onChanged }) {
 
       {loading ? (
         <LoadingState label="Loading the isolated demo workspace..." />
-      ) : !workspace?.initialized ? (
+      ) : !workspace ? (
+        <section className="demo-start">
+          <div className="demo-start-copy">
+            <h2>Couldn’t load the demo workspace</h2>
+            <p>Retry to fetch the latest records. This won’t repeat any previous action.</p>
+            <button className="button button-primary" disabled={busy} onClick={async () => { await loadWorkspace(); onChanged(); }}>Retry loading</button>
+          </div>
+        </section>
+      ) : !workspace.initialized ? (
         <section className="demo-start">
           <div className="demo-start-copy">
             <p className="eyebrow">READY WHEN YOU ARE</p>

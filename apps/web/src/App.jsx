@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { request } from "./api/client.js";
 import DemoPage from "./pages/DemoPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import AccessNoticePage from "./pages/AccessNoticePage.jsx";
@@ -29,9 +30,9 @@ export function WorkspaceApp() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/health")
+    request("/api/health")
       .then((response) => {
-        if (active) setApiStatus(response.ok ? "connected" : "unavailable");
+        if (active) setApiStatus(response?.database === "connected" ? "connected" : "unavailable");
       })
       .catch(() => {
         if (active) setApiStatus("unavailable");

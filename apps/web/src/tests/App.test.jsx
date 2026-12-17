@@ -9,7 +9,7 @@ describe("OpsLens product site", () => {
 
     expect(markup).toContain('aria-label="Main navigation"');
     expect(markup).toContain("OpsLens");
-    expect(markup).toContain("Understand infrastructure failures before they spread.");
+    expect(markup.replace(/<\/?em>/g, "")).toContain("Understand infrastructure failures before they spread.");
     expect(markup).toContain('href="/app?view=demo"');
     expect(markup).toContain("Detect");
     expect(markup).toContain("CLOUD EDGE");

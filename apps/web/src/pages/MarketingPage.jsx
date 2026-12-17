@@ -65,7 +65,7 @@ export default function MarketingPage() {
         <section className="marketing-hero" id="product">
           <div className="marketing-hero-copy">
             <p className="marketing-kicker">INFRASTRUCTURE INCIDENT INTELLIGENCE</p>
-            <h1>Understand infrastructure failures before they spread.</h1>
+            <h1>Understand <em>infrastructure failures</em> before they spread.</h1>
             <p className="marketing-lede">
               Visualize service dependencies, understand incident impact and recover
               with guided remediation from a single workspace.

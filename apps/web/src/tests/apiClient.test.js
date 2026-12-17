@@ -68,3 +68,25 @@ describe("API client", () => {
     );
   });
 });
+
+describe("API availability", () => {
+  it("rejects a successful HTML fallback instead of treating it as data", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html></html>")));
+    await expect(request("/api/demo")).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+  });
+
+  it("reports an unreachable server without retrying a mutation", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(request("/api/demo/reset", { method: "POST" })).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("distinguishes a timeout from a network failure", async () => {
+    const signal = AbortSignal.abort(new DOMException("Timed out", "TimeoutError"));
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(signal.reason));
+    await expect(request("/api/demo", { signal })).rejects.toMatchObject({ code: "TIMEOUT" });
+  });
+});
