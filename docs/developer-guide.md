@@ -54,3 +54,7 @@ There is no real cloud-integration module, authentication, or authorization. Rem
 - **Atlas SRV lookup fails:** `DNS_SERVERS` is an optional operator-selected override; leaving it unset uses the system resolver.
 - **Integration tests skip:** set `RUN_DB_INTEGRATION=true` and confirm `MONGODB_TEST_URI` targets only `opslens_test`.
 - **Vite cannot reach the API:** start the root `npm run dev` command and check that the API is listening at `127.0.0.1:3000`.
+
+## Reproduce the public workspace locally
+
+Set PUBLIC_DEMO_MODE=true for the API and restart it. Visit /app in two separate browser profiles. Follow WorkspaceEntry → connectWorkspace → health → POST /api/demo/initialize. Check the browser network panel for requests under /api/demo. Edit one profile, refresh, then reset. The second profile should keep its original records. Remove the flag and restart to restore local operational routes. See [ADR 0010](decisions/0010-public-workspaces.md) before adding any new data query.

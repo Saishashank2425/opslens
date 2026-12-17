@@ -4,7 +4,7 @@ Use this guide to prepare to explain the code in your own words. Do not claim wo
 
 ## Product and boundaries
 
-OpsLens is an independently selected MERN project inspired by infrastructure incident-management products. It manages service relationships, incidents, alert duplicates, blast radius, and response metrics. Authentication, real alert ingestion, cloud changes, and production deployment are out of scope.
+OpsLens is an independently selected MERN project inspired by infrastructure incident-management products. It manages service relationships, incidents, alert duplicates, blast radius, and response metrics. Authentication, real alert ingestion and cloud changes are out of scope.
 
 ## Architecture walkthrough
 
@@ -20,7 +20,14 @@ Start at `apps/api/src/app.js` and `server.js`: the app is composed separately f
 
 ## Verification and limitations to state clearly
 
-The current automated checks are `npm run lint`, `npm test`, and `npm run build`. The last run passed lint and build; API tests reported 28 passed and 3 opt-in database tests skipped, while web tests reported 5 passed. Live Atlas and browser-level demo verification remain outstanding. There is no remediation engine, authentication, or real cloud integration in the current application.
+Trace one example through the code before answering each question.
+
+- **What happens on refresh?** In web/src/App.jsx, WorkspaceEntry uses state to hold mode and an effect to start connectWorkspace. The async function returns a Promise. Await yields control while fetch waits. The cleanup flag prevents an obsolete response from updating an unmounted component. WorkspaceApp passes props and callbacks to children. Updating refreshKey reruns data-loading effects.
+- **Where does the browser get permission?** api/src/app.js keeps the operational guard. middleware/workspace.js hashes the random cookie and binds a filter to the async request. services/publicSeed.js uses insert-only writes so existing changes survive reloads. Explain why a cookie is a temporary bearer capability and why two tabs share edits.
+- **What if two alerts arrive together?** Read deriveFingerprint in incidentRules.js, incrementActiveOccurrence in incident.service.js and the partial unique index in models/Incident.js. Explain normalized text, SHA-256, service IDs, atomic increments and duplicate-key retries. After resolution the partial index no longer covers that incident.
+- **What can AI do?** In incidentAssistant.service.js, explainIncident reads incident and graph context, tries Gemini if configured and falls back to deterministic guidance. The assistant cannot execute a fix. remediation.service.js independently enforces recommendation, operator decision, simulated execution and verification.
+- **Where are the boundaries?** serverless.js reuses the MongoDB connection promise. Describe why per-process rate limits do not coordinate across Vercel instances. Discuss distributed quotas, transactional reset, role-based access and moving long event histories out of embedded arrays.
+- **What did you verify?** Open tests/publicWorkspace.integration.test.js. Explain the two cookie jars, scoped lookups, duplicate counter and reset assertions. Compare against the recorded Code0 decisions in code0-usage.md. Practice explaining a change you personally reviewed and one bug you can reproduce.
 
 ## Personal preparation
 

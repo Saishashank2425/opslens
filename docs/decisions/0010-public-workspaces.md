@@ -1,0 +1,7 @@
+# 0010 • Browser-scoped public demo
+
+Public Overview, Services and Incidents used operational URLs, so the Vercel guard rejected their requests. The original simulator marked records with a shared boolean. Enabling operational routes or just hiding controls would expose unrelated data.
+
+The UI waits for health and initialization. Express mounts the same validated routers under /api/demo only in public mode. The server issues a random 256-bit bearer cookie (HttpOnly, SameSite Strict, Secure on Vercel). AsyncLocalStorage carries its SHA-256 digest through each request. The scope helper supplies the filter for service queries, incident updates, dashboard aggregations, remediation and reset. Dependency validation checks referenced IDs in that scope. Public slugs include an internal prefix to preserve the existing unique Atlas index. Local operational queries still exclude demo records.
+
+Stable seed IDs and insert-only updates allow interrupted initialization to resume. A completion flag preserves edits on refresh. The cookie lasts one day and TTL indexes remove records asynchronously 24 hours after insertion. Tabs sharing cookies share edits. Reset deletes and reseeds only the current workspace. Concurrent writes during reset can race because multiple collections are involved. Use synthetic data only. A stolen cookie grants access until its data expires. There is no account identity, distributed quota or audit trail for individual operators.

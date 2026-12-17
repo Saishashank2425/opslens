@@ -6,11 +6,25 @@ The application manages service dependencies, consolidates repeated active alert
 
 ## Reviewer Quick Start
 
+[Open OpsLens](https://opslens-iota.vercel.app/app) · [Start the simulation](https://opslens-iota.vercel.app/app?view=demo) · [Demo script](docs/review.md)
+
+Small teams need to see which customer journeys depend on a failing service. Select PostgreSQL Database in Overview, inspect affected services, then use Demo to practice recovery. A browser session starts with ten services and four incidents. No account or cloud credentials are required. Use fictional data.
+
+![OpsLens Overview with sample incident metrics and dependency graph](docs/overview.png)
+
+Built independently by Anthadupula Sai Shashank, B.Tech CSE (AI and ML), JNTUH, Hyderabad. React and Vite call an Express API on Node.js. Mongoose persists records in MongoDB. See [architecture](docs/architecture.md) and [session isolation](docs/decisions/0010-public-workspaces.md).
+
+### AI-assisted development
+
+The [Code0 log](docs/code0-usage.md) records the original prompts, decisions and checks for five activities, including architecture review, workspace setup and Atlas configuration. The subsequent public routing and session work used Codex. No additional Code0 work is attributed to that change.
+
+### Run locally
+
 1. Install Node.js 20.19+ (or 22.12+) and run `npm ci`.
 2. Copy `.env.example` to `.env`, configure separate Atlas URIs for `opslens` and `opslens_test`, then run `npm run dev`.
 3. Open <http://127.0.0.1:5173> for the product site or <http://127.0.0.1:5173/app?view=demo> to launch the interactive simulation; check API readiness at <http://127.0.0.1:3000/api/health>.
 
-The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. No screenshot or demo recording has been captured in this repository yet; browser-level verification remains outstanding.
+The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. The screenshot above uses local MongoDB fixtures in public mode.
 
 ## Requirements
 
@@ -49,7 +63,7 @@ If Node.js SRV lookup fails with `querySrv ECONNREFUSED` while Windows `nslookup
 
 The public product site explains the OpsLens incident workflow and links directly to the interactive e-commerce simulation. The operational dashboard includes a dependency graph built from registered services; selecting a node runs the existing blast-radius analysis. The simulation uses persisted, demo-scoped service and incident records to demonstrate failure impact, duplicate alert consolidation, rule-based recovery recommendations, simulated operator approval, and verification. Every infrastructure operation is simulated; no cloud credentials or external resources are used.
 
-The assessment build has no authentication or role authorization. Sign-in and registration routes explain this limitation. On Vercel, the API automatically disables operational dashboard, service, and incident endpoints and exposes only the demo-scoped workflow and health check. Demo reset remains available and can affect shared demo records only; this does not add authentication or make the application production-ready.
+The assessment build has no authentication or role authorization. Sign-in and registration routes explain this limitation. On Vercel, the API automatically disables operational dashboard, service, and incident endpoints and exposes only the demo-scoped workflow and health check. Public reset replaces only the current browser workspace; this does not add authentication or make the application production-ready.
 
 Incident details include an optional read-only assistant. Without a Gemini API key it provides labeled rule-based guidance; when Gemini is configured, incident details and dependency impact context are sent to Google's Gemini API. Set `GEMINI_API_KEY` locally to enable that provider, and review the disclosure before requesting analysis. The model cannot execute commands or change infrastructure; its cause suggestions are hypotheses.
 
@@ -67,7 +81,7 @@ With the API environment configured and Atlas reachable, optionally initialize t
 npm run seed
 ```
 
-The seed script inserts or reuses only the named, demo-marked `OpsLens Demo` services; it does not clear collections or reclassify existing incidents. Reserved slug collisions or non-demo incidents linked to demo services abort initialization before any writes. Service fields and dependency edits are initialized only on insertion, and existing service state and incident status are preserved on reruns. The UI's Initialize demo workspace action uses the same seed and does not create an active incident until a failure is simulated.
+The seed script inserts or reuses only the named, demo-marked `OpsLens Demo` services; it does not clear collections or reclassify existing incidents. Reserved slug collisions or non-demo incidents linked to demo services abort initialization before any writes. Service fields and dependency edits are initialized only on insertion, and existing service state and incident status are preserved on reruns. In local operational mode the Initialize demo workspace action uses the same seed and does not create an active incident until a failure is simulated.
 
 ## Quality checks
 

@@ -46,3 +46,13 @@ The normal test run skips live DB tests so DNS/Atlas availability cannot block u
 10. Review dashboard occurrence counts and first-seen MTTR.
 
 Do not record manual verification as complete unless it actually occurred. Browser screenshot review and interactive keyboard testing remain separate checks from the automated React render/build tests.
+
+## Public release verification • 17 December 2026
+
+For application commit 4143a87, lint and the production build passed. With RUN_DB_INTEGRATION=true and an isolated local MongoDB 8.0.12 database named opslens_test, 72 API and 12 web tests passed, zero failed or skipped. npm audit reported zero known vulnerabilities at the time of the check.
+
+The new publicWorkspace.integration.test.js exercises two cookie jars, dependency edits and rejection of cycles, incident creation and deduplication, fallback guidance, resolution, metrics, reinitialization and reset. The local Chromium check measured document width on all four workspace tabs at 390px. The graph scrolls within its own panel.
+
+A fresh Chromium session on opslens-iota.vercel.app loaded sample data, visited Services and Incidents, simulated a failure and duplicate, recommended, approved, executed and verified recovery, refreshed and reset that session. No operational calls were observed during the walkthrough. The cloud Chromium context required a certificate exception for the network proxy. Separate curl checks with normal certificate verification confirmed health, production assets and 403 responses for operational services, incidents and dashboard summary. No production collections were cleared.
+
+Separate production HTTP checks used two new demo sessions and synthetic input. Service creation and dependency modification passed. A second session received 404 for the first session's service. Incident creation, an occurrence count of two, investigation, explanation, resolution, persistence and scoped reset passed. The assistant returned rule_based. No successful live Gemini response was observed.

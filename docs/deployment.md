@@ -35,10 +35,10 @@ Do not configure `MONGODB_TEST_URI` or `RUN_DB_INTEGRATION` in Vercel. Test mode
 
 Vercel deployments disable operational dashboard, service, and incident routes. Health and demo-scoped routes remain available; the demo reads and mutates only records marked `isDemo: true`. Seed collision checks prevent an existing operational service with a reserved demo slug from being marked as demo. Reset deletes only demo-marked records and refuses when non-demo records reference them.
 
-There is no authentication. The public demo is shared, so one visitor can reset demo state another visitor is using. This is not tenant isolation or a production-ready security model. Do not enable operational CRUD publicly without adding and reviewing an authentication/authorization boundary.
+There is no authentication. Public sessions use a one-day HttpOnly cookie. Tabs share state, separate cookie jars have independent records. See [ADR 0010](decisions/0010-public-workspaces.md). This is not tenant isolation or a production-ready security model. Do not enable operational CRUD publicly without adding and reviewing an authentication/authorization boundary.
 
 ## Git deployment and external setup
 
-Connect the repository to Vercel, keep `main` as the production branch, and enable automatic production deployments from pushes to `main`. Configure encrypted environment variables before the first production build/deployment. A Vercel account session and secure secret entry are required to link the project or deploy; the Vercel CLI was not available in the local environment, so no live deployment or public URL is claimed.
+Connect the repository to Vercel, keep `main` as the production branch, and enable automatic production deployments from pushes to `main`. Configure encrypted environment variables before the first production build/deployment. Configure secrets only in the Vercel dashboard. Verify that Atlas credentials previously exposed have been revoked, the app user has access only to the application database, and the network allowlist is as narrow as the deployment permits.
 
-After deployment, verify `/`, a direct refresh of `/app?view=demo`, `/api/health`, demo initialization, service/incident simulation, blast-radius results, duplicate consolidation, resolution, and persistence. Operational CRUD should return `403 PUBLIC_DEMO_MODE` in Vercel. Do not add a live deployment URL until these checks pass.
+After deployment, verify `/`, a direct refresh of `/app?view=demo`, `/api/health`, demo initialization, service/incident simulation, blast-radius results, duplicate consolidation, resolution, and persistence. Operational CRUD should return `403 PUBLIC_DEMO_MODE` in Vercel.

@@ -58,7 +58,7 @@ If Node's SRV lookup fails against system DNS, optional `DNS_SERVERS` accepts co
 
 ## Security boundary
 
-Development API and Vite bind to `127.0.0.1`; API CORS allows the Vite loopback origin. Helmet supplies baseline headers. No authentication or authorization exists by design. Vercel deployments fail closed into public-demo mode (`VERCEL=1` or `PUBLIC_DEMO_MODE=true`), blocking operational dashboard/service/incident routes while preserving health and isolated demo operations. The demo remains shared and unauthenticated; demo reset can disrupt another visitor's demo session but cannot delete operational records. Keep Atlas allowlists/database roles narrow and never commit real environment files.
+Development API and Vite bind to `127.0.0.1`; API CORS allows the Vite loopback origin. Helmet supplies baseline headers. No authentication or authorization exists by design. Vercel deployments fail closed into public-demo mode (`VERCEL=1` or `PUBLIC_DEMO_MODE=true`), blocking operational dashboard/service/incident routes while preserving health and isolated demo operations. Public requests use [browser-scoped workspaces](decisions/0010-public-workspaces.md). The local simulator retains its shared seed. Keep Atlas allowlists/database roles narrow and never commit real environment files.
 
 ## Known concurrency and scale limitations
 
