@@ -1,6 +1,9 @@
 import { Incident } from "../src/models/Incident.js";
 import { Service } from "../src/models/Service.js";
-import { createIncident } from "../src/services/incident.service.js";
+import {
+  createIncident,
+  updateIncident,
+} from "../src/services/incident.service.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
@@ -111,5 +114,23 @@ describe("createIncident alert consolidation", () => {
     await createIncident({ ...input, serviceId: "service-b" });
 
     expect(records).toHaveLength(2);
+  });
+});
+
+describe("updateIncident resolution notes", () => {
+  it("does not allow clearing notes on a resolved incident", async () => {
+    const incident = {
+      _id: "incident-a",
+      status: "resolved",
+      resolutionNotes: "Restarted the worker",
+      activity: [],
+      save: vi.fn(),
+    };
+    vi.spyOn(Incident, "findById").mockResolvedValueOnce(incident);
+
+    await expect(
+      updateIncident("incident-a", { resolutionNotes: "  " }),
+    ).rejects.toThrow("Resolution notes are required to resolve an incident");
+    expect(incident.save).not.toHaveBeenCalled();
   });
 });

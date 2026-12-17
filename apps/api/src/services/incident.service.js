@@ -2,6 +2,7 @@ import { Incident } from "../models/Incident.js";
 import { Service } from "../models/Service.js";
 import { ApiError } from "../utils/ApiError.js";
 import {
+  assertResolutionNotes,
   assertStatusTransition,
   deriveFingerprint,
   normalizeFingerprint,
@@ -181,6 +182,13 @@ export async function updateIncident(id, input) {
       input.resolutionNotes ?? incident.resolutionNotes,
     );
     changes.status = { from: incident.status, to: input.status };
+  }
+
+  if (
+    (input.status ?? incident.status) === "resolved" &&
+    input.resolutionNotes !== undefined
+  ) {
+    assertResolutionNotes(input.resolutionNotes);
   }
 
   for (const [field, change] of Object.entries(changes)) {

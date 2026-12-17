@@ -19,6 +19,16 @@ export function deriveFingerprint(title) {
   return createHash("sha256").update(normalizeText(title)).digest("hex");
 }
 
+export function assertResolutionNotes(notes) {
+  if (typeof notes !== "string" || !notes.trim()) {
+    throw new ApiError(
+      400,
+      "RESOLUTION_NOTES_REQUIRED",
+      "Resolution notes are required to resolve an incident",
+    );
+  }
+}
+
 export function assertStatusTransition(currentStatus, nextStatus, notes) {
   if (!ALLOWED_TRANSITIONS[currentStatus].includes(nextStatus)) {
     throw new ApiError(
@@ -27,11 +37,7 @@ export function assertStatusTransition(currentStatus, nextStatus, notes) {
       `Cannot transition an incident from ${currentStatus} to ${nextStatus}`,
     );
   }
-  if (nextStatus === "resolved" && !notes.trim()) {
-    throw new ApiError(
-      400,
-      "RESOLUTION_NOTES_REQUIRED",
-      "Resolution notes are required to resolve an incident",
-    );
+  if (nextStatus === "resolved") {
+    assertResolutionNotes(notes);
   }
 }

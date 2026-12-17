@@ -33,7 +33,7 @@ npm run dev
 - API: <http://127.0.0.1:3000>
 - Health: <http://127.0.0.1:3000/api/health>
 
-The API connects to Atlas and initializes schema indexes before listening. The health endpoint returns 200 when MongoDB is ready and 503 otherwise. Vite proxies `/api` requests to the local API.
+The API connects to Atlas and initializes schema indexes before listening; startup exits if that connection fails. After startup, the health endpoint returns 200 while MongoDB is connected and 503 if the connection is lost. Vite proxies `/api` requests to the local API.
 
 If Node.js SRV lookup fails with `querySrv ECONNREFUSED` while Windows `nslookup` succeeds, optionally set `DNS_SERVERS` in `.env` to a comma-separated list of trusted resolver IP addresses, for example `DNS_SERVERS=<resolver-ip>`. Leave it blank/unset to use Node's system DNS. See [the architecture guide](docs/architecture.md#optional-dns-override).
 
