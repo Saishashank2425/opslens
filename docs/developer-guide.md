@@ -58,3 +58,9 @@ There is no real cloud-integration module, authentication, or authorization. Rem
 ## Reproduce the public workspace locally
 
 Set PUBLIC_DEMO_MODE=true for the API and restart it. Visit /app in two separate browser profiles. Follow WorkspaceEntry → connectWorkspace → health → POST /api/demo/initialize. Check the browser network panel for requests under /api/demo. Edit one profile, refresh, then reset. The second profile should keep its original records. Remove the flag and restart to restore local operational routes. See [ADR 0010](decisions/0010-public-workspaces.md) before adding any new data query.
+
+## Interactive product page
+
+ServiceScene.jsx loads the Three.js renderer only on the landing page. The scene is an illustrative five-service model, independent of the MongoDB demo. Simulate outage and Restore database change only the illustration. The SVG version remains available if WebGL cannot start. Motion pauses offscreen and respects reduced-motion preferences. The two editorial images in apps/web/public were generated for OpsLens. The site uses locally bundled Fraunces, DM Sans and IBM Plex Mono fonts.
+
+Use /app?view=services to search the catalog, or /app?view=dashboard to explore the 24-hour, seven-day and 30-day metrics windows. The period applies to the aggregate metrics, while the service map represents current dependencies.

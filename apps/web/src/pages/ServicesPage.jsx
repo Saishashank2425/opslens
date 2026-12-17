@@ -176,6 +176,12 @@ export default function ServicesPage({ refreshKey, onChanged }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState(undefined);
+  const [search, setSearch] = useState("");
+  const filtered = services.filter((service) =>
+    [service.name, service.team, service.description].some((field) =>
+      field?.toLowerCase().includes(search.trim().toLowerCase()),
+    ),
+  );
   const [impactService, setImpactService] = useState(null);
 
   async function loadServices() {
@@ -244,9 +250,10 @@ export default function ServicesPage({ refreshKey, onChanged }) {
           <div className="section-heading">
             <div>
               <p className="eyebrow">REGISTERED SYSTEMS</p>
-              <h2>{services.length} services</h2>
+              <h2>{filtered.length} services</h2>
             </div>
-            <span className="range-label">Dependencies are directional</span>
+            <input type="search" className="catalog-search" aria-label="Search services or teams"
+              placeholder="Search services or teams" value={search} onChange={(event) => setSearch(event.target.value)} />
           </div>
           <div className="table-scroll">
             <table>
@@ -259,7 +266,8 @@ export default function ServicesPage({ refreshKey, onChanged }) {
                 </tr>
               </thead>
               <tbody>
-                {services.map((service) => (
+                {!filtered.length && <tr><td colSpan={5}>No matches. Try a different service or team.</td></tr>}
+                {filtered.map((service) => (
                   <tr key={service._id}>
                     <td>
                       <strong>{service.name}</strong>

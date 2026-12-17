@@ -37,6 +37,7 @@ export default function DashboardPage({
   onOpenIncident,
   onGoServices,
 }) {
+  const [days, setDays] = useState(30);
   const [summary, setSummary] = useState(null);
   const [recent, setRecent] = useState([]);
   const [services, setServices] = useState([]);
@@ -47,7 +48,7 @@ export default function DashboardPage({
     let active = true;
     setLoading(true);
     Promise.all([
-      getDashboardSummary(),
+      getDashboardSummary({ from: new Date(Date.now() - days * 86400000).toISOString() }),
       listIncidents({ limit: 5 }),
       listServices(),
     ])
@@ -67,7 +68,7 @@ export default function DashboardPage({
     return () => {
       active = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, days]);
 
   const statusCounts = summary?.statusCounts ?? {};
   const severityCounts = summary?.severityCounts ?? {};
@@ -78,7 +79,7 @@ export default function DashboardPage({
       <PageHeader
         eyebrow="OPERATIONS OVERVIEW"
         title="Incident command"
-        description="A clear view of service topology, incident volume, and response metrics."
+        description="Select a service to trace which parts of the system depend on it."
         action={
           <button className="button button-primary" onClick={onCreateIncident}>
             <span aria-hidden="true">+</span> Create incident
@@ -90,6 +91,16 @@ export default function DashboardPage({
         <LoadingState label="Loading operations summary..." />
       ) : summary ? (
         <>
+          <div className="overview-period">
+            <h2>Response metrics</h2>
+            <div role="group" aria-label="Metrics period">
+              {[1, 7, 30].map((period) => (
+                <button key={period} aria-pressed={days === period} onClick={() => setDays(period)}>
+                  {period === 1 ? "24 hours" : period + " days"}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="metric-grid">
             <MetricCard
               label="Active incidents"
@@ -129,7 +140,7 @@ export default function DashboardPage({
                   <p className="eyebrow">CURRENT WINDOW</p>
                   <h2>Incident distribution</h2>
                 </div>
-                <span className="range-label">Last 30 days · UTC</span>
+                <span className="range-label">{days === 1 ? "Last 24 hours" : "Last " + days + " days"} · UTC</span>
               </div>
               <div className="distribution-grid">
                 <div>

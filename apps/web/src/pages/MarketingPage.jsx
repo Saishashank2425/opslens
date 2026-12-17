@@ -1,4 +1,4 @@
-import InfrastructureIllustration from "../components/InfrastructureIllustration.jsx";
+import ServiceScene from "../components/ServiceScene.jsx";
 import OpsLensMark from "../components/OpsLensMark.jsx";
 import FailurePropagationScene from "../components/FailurePropagationScene.jsx";
 import AlertDeduplicationScene from "../components/AlertDeduplicationScene.jsx";
@@ -38,12 +38,14 @@ export default function MarketingPage() {
           <a href="#about">About</a>
         </nav>
         <div className="marketing-actions">
-          <a className="marketing-signin" href="/signin">Sign in</a>
+          <a className="marketing-signin" href="/app">Overview</a>
           <a className="button button-marketing-primary" href="/app?view=demo">
             Launch demo
           </a>
         </div>
-        <details className="mobile-menu">
+        <details className="mobile-menu" onClick={(event) => {
+          if (event.target.closest("a")) event.currentTarget.open = false;
+        }}>
           <summary aria-label="Open navigation menu">
             <span />
             <span />
@@ -55,7 +57,7 @@ export default function MarketingPage() {
             <a href="#how-it-works">How it works</a>
             <a href="#documentation">Documentation</a>
           <a href="#about">About</a>
-            <a href="/signin">Sign in</a>
+            <a href="/app">Overview</a>
             <a className="button button-marketing-primary" href="/app?view=demo">
               Launch demo
             </a>
@@ -69,31 +71,27 @@ export default function MarketingPage() {
             <p className="marketing-kicker">Detect. Understand. Resolve.</p>
             <h1>Understand <em>infrastructure failures</em> before they spread.</h1>
             <p className="marketing-lede">
-              Visualize service dependencies, understand incident impact and recover
-              with guided remediation from a single workspace.
+              Trace a database outage to the customers it affects. Group repeat alerts and practice recovery in a simulated storefront.
             </p>
             <div className="marketing-hero-actions">
               <a className="button button-marketing-primary" href="/app?view=demo">
-                Explore interactive demo <span aria-hidden="true">→</span>
+                Try the demo <span aria-hidden="true">→</span>
               </a>
               <a className="marketing-text-link" href="#how-it-works">
                 See how it works <span aria-hidden="true">↓</span>
               </a>
             </div>
             <p className="marketing-hero-note">
-              No account or cloud credentials required. Every recovery action is simulated.
+              No sign-up or cloud credentials required.
             </p>
           </div>
-          <div className="marketing-hero-art">
-            <div className="art-caption"><span>DEPENDENCY MAP</span><span>DEMO ENVIRONMENT</span></div>
-            <InfrastructureIllustration />
-          </div>
+          <ServiceScene />
         </section>
 
         <section className="marketing-story marketing-story-impact" aria-labelledby="impact-title">
           <div className="story-copy">
             <p className="marketing-kicker">01 / SERVICE IMPACT</p>
-            <h2 id="impact-title">One failure. Multiple consequences.</h2>
+            <h2 id="impact-title">One failure. <em>Multiple consequences.</em></h2>
             <p>
               When a shared database becomes unavailable, the first alert is only
               the beginning. OpsLens traces registered dependencies to show which
@@ -114,20 +112,10 @@ export default function MarketingPage() {
         </section>
 
         <section className="marketing-story marketing-story-map" aria-labelledby="map-title">
-          <div className="story-visual map-explainer">
-            <div className="map-path-label">CHECKOUT REQUEST</div>
-            <div className="map-path">
-              <span className="map-node">Storefront</span>
-              <span className="map-connector" aria-hidden="true" />
-              <span className="map-node">Checkout API</span>
-              <span className="map-connector" aria-hidden="true" />
-              <span className="map-node map-node-dependency">Database</span>
-            </div>
-            <p>Each connection represents a dependency your team has registered.</p>
-          </div>
+          <img className="story-visual product-photo" src="/trace.png" loading="lazy" width="1536" height="1024" alt="A magnifying lens highlights a fault on a circuit leading to a server stack." />
           <div className="story-copy">
             <p className="marketing-kicker">02 / SERVICE CONTEXT</p>
-            <h2 id="map-title">See how your infrastructure connects.</h2>
+            <h2 id="map-title">See how your services <em>connect.</em></h2>
             <p>
               A readable service map turns undocumented assumptions into
               explicit relationships. Direct and indirect dependencies make
@@ -137,7 +125,7 @@ export default function MarketingPage() {
             <p className="story-technical-note">
               OpsLens uses breadth-first traversal to report downstream services by shortest dependency depth.
             </p>
-            <a className="marketing-text-link" href="/app">
+            <a className="marketing-text-link" href="/app?view=services">
               Open the service catalog <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -146,7 +134,7 @@ export default function MarketingPage() {
         <section className="dedupe-section" aria-labelledby="dedupe-title">
           <div className="dedupe-copy">
             <p className="marketing-kicker">03 / ALERT CONSOLIDATION</p>
-            <h2 id="dedupe-title">Focus on incidents, not repeated alerts.</h2>
+            <h2 id="dedupe-title">Group repeat alerts into <em>one incident.</em></h2>
             <p>
               Stable, service-scoped fingerprints group recurring active alerts
               into one incident. Responders see the occurrence count and each
@@ -160,11 +148,10 @@ export default function MarketingPage() {
         <section className="recovery-section" id="how-it-works" aria-labelledby="recovery-title">
           <div className="recovery-heading">
             <p className="marketing-kicker">04 / GUIDED RECOVERY</p>
-            <h2 id="recovery-title">From detection to recovery.</h2>
+            <h2 id="recovery-title">From detection to <em>recovery.</em></h2>
             <p>
               OpsLens recommends a predefined playbook. A person reviews and
-              approves it. Execution and health verification remain simulated
-              in this local assessment build.
+              approves it. Try each step in the simulator, then check whether the service recovered.
             </p>
           </div>
           <ol className="recovery-flow">
@@ -186,7 +173,7 @@ export default function MarketingPage() {
         <section className="solutions-section" id="solutions" aria-labelledby="solutions-title">
           <div className="solutions-heading">
             <p className="marketing-kicker">05 / WHO IT HELPS</p>
-            <h2 id="solutions-title">Infrastructure clarity for the teams that need it.</h2>
+            <h2 id="solutions-title">Who uses <em>OpsLens?</em></h2>
           </div>
           <div className="solutions-list">
             <article>
@@ -211,22 +198,23 @@ export default function MarketingPage() {
         <section className="demo-invitation" id="experience" aria-labelledby="demo-title">
           <div>
             <p className="marketing-kicker">06 / EXPERIENCE OPSLENS</p>
-            <h2 id="demo-title">Know what failed. Understand what&apos;s affected. Take the next step.</h2>
+            <h2 id="demo-title">Practice your first <em>recovery.</em></h2>
             <p>
               Walk through an e-commerce incident, observe the blast radius,
               consolidate a duplicate alert and test a simulated recovery.
               The demo writes only to its isolated demo records.
             </p>
+            <a className="button button-marketing-primary" href="/app?view=demo">
+              Launch the interactive demo <span aria-hidden="true">→</span>
+            </a>
           </div>
-          <a className="button button-marketing-primary" href="/app?view=demo">
-            Launch the interactive demo <span aria-hidden="true">→</span>
-          </a>
+          <img className="product-photo" src="/recovery.png" loading="lazy" width="1536" height="1024" alt="A blue glass checkmark above a recovered service." />
         </section>
 
         <section className="documentation-section" id="documentation" aria-labelledby="docs-title">
           <div>
             <p className="marketing-kicker">ENGINEERING NOTES</p>
-            <h2 id="docs-title">Built to be read as well as used.</h2>
+            <h2 id="docs-title">Explore the <em>documentation.</em></h2>
           </div>
           <nav aria-label="Product documentation">
             {documentation.map((item) => (
@@ -255,7 +243,7 @@ export default function MarketingPage() {
           <a href="#documentation">Documentation</a>
           <a href="#about">About</a>
           <a href="/app?view=demo">Launch demo</a>
-          <a href="/signin">Sign in</a>
+          <a href="/app">Overview</a>
         </nav>
         <span>Independent assessment project · Simulated demo only</span>
       </footer>

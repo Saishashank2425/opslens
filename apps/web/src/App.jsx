@@ -10,19 +10,27 @@ import ServicesPage from "./pages/ServicesPage.jsx";
 import OpsLensMark from "./components/OpsLensMark.jsx";
 
 const navigation = [
-  { id: "dashboard", label: "Overview", key: "01" },
-  { id: "incidents", label: "Incidents", key: "02" },
-  { id: "services", label: "Services", key: "03" },
-  { id: "demo", label: "Demo", key: "04" },
+  { id: "dashboard", label: "Overview", icon: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" },
+  { id: "incidents", label: "Incidents", icon: "M2 13h5l3-9 4 16 3-7h5" },
+  { id: "services", label: "Services", icon: "M3 4h18v6H3z M3 14h18v6H3z M6 7h2 M6 17h2" },
+  { id: "demo", label: "Demo", icon: "M6 3l15 9-15 9z" },
 ];
 
 export function WorkspaceApp({ publicDemo = false } = {}) {
-  const [page, setPage] = useState(() => {
+  function currentView() {
     if (typeof window === "undefined") return "dashboard";
-    return new URLSearchParams(window.location.search).get("view") === "demo"
-      ? "demo"
-      : "dashboard";
-  });
+    const view = new URLSearchParams(window.location.search).get("view");
+    return navigation.some((item) => item.id === view) ? view : "dashboard";
+  }
+  const [page, setPage] = useState(currentView);
+  useEffect(() => {
+    function restore() {
+      setPage(currentView());
+      setSelectedIncident(null);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   const [selectedIncident, setSelectedIncident] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [createSignal, setCreateSignal] = useState(0);
@@ -43,6 +51,11 @@ export function WorkspaceApp({ publicDemo = false } = {}) {
   }, [refreshKey]);
 
   function navigate(nextPage) {
+    if (nextPage !== currentView()) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", nextPage);
+      window.history.pushState(null, "", url);
+    }
     setPage(nextPage);
     setSelectedIncident(null);
   }
@@ -52,13 +65,13 @@ export function WorkspaceApp({ publicDemo = false } = {}) {
       setSelectedIncident(id);
     } else {
       setSelectedIncident(null);
-      setPage("incidents");
+      navigate("incidents");
     }
   }
 
   function createIncident() {
     setSelectedIncident(null);
-    setPage("incidents");
+    navigate("incidents");
     setCreateSignal((current) => current + 1);
   }
 
@@ -81,7 +94,7 @@ export function WorkspaceApp({ publicDemo = false } = {}) {
             <strong>Demo workspace</strong>
             <small>{publicDemo ? "Private browser session" : "Local simulation only"}</small>
           </span>
-          <span className="workspace-chevron" aria-hidden="true">⌄</span>
+
         </div>
         <p className="nav-section-label">WORKSPACE</p>
         <nav className="primary-nav" aria-label="Main navigation">
@@ -92,9 +105,11 @@ export function WorkspaceApp({ publicDemo = false } = {}) {
               onClick={() => navigate(item.id)}
               aria-current={currentPage === item.id ? "page" : undefined}
             >
-              <span className="nav-key">{item.key}</span>
+              <svg className="nav-key" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+                <path d={item.icon} />
+              </svg>
               <span>{item.label}</span>
-              {item.id === "incidents" && <span className="nav-indicator" />}
+
             </button>
           ))}
         </nav>

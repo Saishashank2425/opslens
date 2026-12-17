@@ -13,6 +13,9 @@ describe("OpsLens product site", () => {
     expect(markup).toContain('href="/app?view=demo"');
     expect(markup).toContain("Detect");
     expect(markup).toContain("CLOUD EDGE");
+    expect(markup).toContain("Simulate outage");
+    expect(markup).toContain("/trace.png");
+    expect(markup).toContain("/recovery.png");
     expect(markup).toContain("Simulate database failure");
     expect(markup).toContain("Add an illustrative repeat alert");
     expect(markup).toContain("1 active incident");

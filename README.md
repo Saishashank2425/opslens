@@ -10,6 +10,8 @@ The application manages service dependencies, consolidates repeated active alert
 
 Small teams need to see which customer journeys depend on a failing service. Select PostgreSQL Database in Overview, inspect affected services, then use Demo to practice recovery. A browser session starts with ten services and four incidents. No account or cloud credentials are required. Use fictional data.
 
+![OpsLens interactive dependency map](docs/landing.png)
+
 ![OpsLens Overview with sample incident metrics and dependency graph](docs/overview.png)
 
 Built independently by Anthadupula Sai Shashank, B.Tech CSE (AI and ML), JNTUH, Hyderabad. React and Vite call an Express API on Node.js. Mongoose persists records in MongoDB. See [architecture](docs/architecture.md) and [session isolation](docs/decisions/0010-public-workspaces.md).
@@ -24,7 +26,7 @@ The [Code0 log](docs/code0-usage.md) records the original prompts, decisions and
 2. Copy `.env.example` to `.env`, configure separate Atlas URIs for `opslens` and `opslens_test`, then run `npm run dev`.
 3. Open <http://127.0.0.1:5173> for the product site or <http://127.0.0.1:5173/app?view=demo> to launch the interactive simulation; check API readiness at <http://127.0.0.1:3000/api/health>.
 
-The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. The screenshot above uses local MongoDB fixtures in public mode.
+The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. The workspace screenshot uses local MongoDB fixtures in public mode.
 
 ## Requirements
 
