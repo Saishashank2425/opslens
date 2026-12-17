@@ -9,6 +9,9 @@ export class ApiError extends Error {
 }
 
 export async function request(path, options = {}) {
+  if (publicDemo && /^\/api\/(services|incidents|dashboard)\b/.test(path)) {
+    path = path.replace("/api/", "/api/demo/");
+  }
   const signal = options.signal ?? AbortSignal.timeout(30000);
   let response;
   let payload;
@@ -58,4 +61,19 @@ export function queryString(values) {
   }
   const encoded = params.toString();
   return encoded ? `?${encoded}` : "";
+}
+
+// Establish the session before mounting any page that requests workspace data.
+let publicDemo = false;
+let pendingConnection;
+export function connectWorkspace() {
+  pendingConnection ??= initialize().finally(() => { pendingConnection = null; });
+  return pendingConnection;
+}
+
+async function initialize() {
+  const health = await request("/api/health", { cache: "no-store" });
+  publicDemo = health.publicDemo === true;
+  if (publicDemo) await request("/api/demo/initialize", { method: "POST" });
+  return publicDemo;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request } from "./api/client.js";
+import { connectWorkspace, request } from "./api/client.js";
 import DemoPage from "./pages/DemoPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import AccessNoticePage from "./pages/AccessNoticePage.jsx";
@@ -16,7 +16,7 @@ const navigation = [
   { id: "demo", label: "Demo", key: "04" },
 ];
 
-export function WorkspaceApp() {
+export function WorkspaceApp({ publicDemo = false } = {}) {
   const [page, setPage] = useState(() => {
     if (typeof window === "undefined") return "dashboard";
     return new URLSearchParams(window.location.search).get("view") === "demo"
@@ -79,7 +79,7 @@ export function WorkspaceApp() {
           <span className="workspace-avatar">D</span>
           <span className="workspace-copy">
             <strong>Demo workspace</strong>
-            <small>Local simulation only</small>
+            <small>{publicDemo ? "Private browser session" : "Local simulation only"}</small>
           </span>
           <span className="workspace-chevron" aria-hidden="true">⌄</span>
         </div>
@@ -106,7 +106,7 @@ export function WorkspaceApp() {
               <small>{apiStatus === "connected" ? "Database ready" : "Check local services"}</small>
             </span>
           </div>
-          <div className="build-label">OPSLENS · DEVELOPMENT</div>
+          <div className="build-label">OPSLENS · {publicDemo ? "PUBLIC DEMO" : "DEVELOPMENT"}</div>
         </div>
       </aside>
 
@@ -143,7 +143,7 @@ export function WorkspaceApp() {
               onGoServices={() => navigate("services")}
             />
           ) : page === "demo" ? (
-            <DemoPage onChanged={refreshData} />
+            <DemoPage publicDemo={publicDemo} onChanged={refreshData} />
           ) : (
             <DashboardPage
               refreshKey={refreshKey}
@@ -162,11 +162,39 @@ export function WorkspaceApp() {
   );
 }
 
+function WorkspaceEntry() {
+  const [mode, setMode] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    connectWorkspace().then(
+      (demo) => { if (active) setMode(demo); },
+      (failure) => { if (active) setError(failure.message); },
+    );
+    return () => { active = false; };
+  }, [attempt]);
+
+  if (mode !== null) return <WorkspaceApp publicDemo={mode} />;
+  return (
+    <main className="page-content">
+      {error ? <>
+        <p role="alert">{error}</p>
+        <button className="button button-primary" onClick={() => {
+          setError("");
+          setAttempt((value) => value + 1);
+        }}>Retry connection</button>
+      </> : <p role="status">Preparing your OpsLens workspace…</p>}
+    </main>
+  );
+}
+
 export default function App() {
   const pathname =
     typeof window === "undefined" ? "/" : window.location.pathname;
   if (pathname === "/signin") return <AccessNoticePage />;
   if (pathname === "/register") return <AccessNoticePage registration />;
-  if (pathname.startsWith("/app")) return <WorkspaceApp />;
+  if (pathname.startsWith("/app")) return <WorkspaceEntry />;
   return <MarketingPage />;
 }

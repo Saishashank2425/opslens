@@ -35,6 +35,7 @@ export default function MarketingPage() {
           <a href="#solutions">Solutions</a>
           <a href="#how-it-works">How it works</a>
           <a href="#documentation">Documentation</a>
+          <a href="#about">About</a>
         </nav>
         <div className="marketing-actions">
           <a className="marketing-signin" href="/signin">Sign in</a>
@@ -53,6 +54,7 @@ export default function MarketingPage() {
             <a href="#solutions">Solutions</a>
             <a href="#how-it-works">How it works</a>
             <a href="#documentation">Documentation</a>
+          <a href="#about">About</a>
             <a href="/signin">Sign in</a>
             <a className="button button-marketing-primary" href="/app?view=demo">
               Launch demo
@@ -64,7 +66,7 @@ export default function MarketingPage() {
       <main>
         <section className="marketing-hero" id="product">
           <div className="marketing-hero-copy">
-            <p className="marketing-kicker">INFRASTRUCTURE INCIDENT INTELLIGENCE</p>
+            <p className="marketing-kicker">Detect. Understand. Resolve.</p>
             <h1>Understand <em>infrastructure failures</em> before they spread.</h1>
             <p className="marketing-lede">
               Visualize service dependencies, understand incident impact and recover
@@ -232,6 +234,13 @@ export default function MarketingPage() {
             ))}
           </nav>
         </section>
+        <section className="documentation-section" id="about">
+          <div className="story-copy">
+            <p className="marketing-kicker">ABOUT OPSLENS</p>
+            <h2>Built by Anthadupula Sai Shashank</h2>
+            <p>I’m a computer science student at JNTUH, Hyderabad. I built OpsLens to help small teams trace failures across services and practice recovery safely.</p>
+          </div>
+        </section>
       </main>
 
       <footer className="marketing-footer">
@@ -244,6 +253,7 @@ export default function MarketingPage() {
           <a href="#product">Product</a>
           <a href="#solutions">Solutions</a>
           <a href="#documentation">Documentation</a>
+          <a href="#about">About</a>
           <a href="/app?view=demo">Launch demo</a>
           <a href="/signin">Sign in</a>
         </nav>

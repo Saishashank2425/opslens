@@ -90,3 +90,21 @@ describe("API availability", () => {
     await expect(request("/api/demo", { signal })).rejects.toMatchObject({ code: "TIMEOUT" });
   });
 });
+
+it("initializes once and routes public pages through the demo API", async () => {
+  const { connectWorkspace } = await import("../api/client.js");
+  const fetchMock = vi.fn(async () => Response.json({ publicDemo: true }));
+  vi.stubGlobal("fetch", fetchMock);
+  await Promise.all([connectWorkspace(), connectWorkspace()]);
+  for (const path of ["dashboard/summary", "services", "incidents?page=1"]) {
+    await request("/api/" + path);
+  }
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+    "/api/health", "/api/demo/initialize", "/api/demo/dashboard/summary",
+    "/api/demo/services", "/api/demo/incidents?page=1",
+  ]);
+  fetchMock.mockImplementation(async () => Response.json({}));
+  await connectWorkspace();
+  await request("/api/services");
+  expect(fetchMock.mock.calls.at(-1)[0]).toBe("/api/services");
+});

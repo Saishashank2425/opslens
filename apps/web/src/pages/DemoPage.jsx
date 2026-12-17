@@ -55,7 +55,7 @@ function getActiveWorkflowStep(initialized, incident, remediation) {
   }[remediation.status] ?? -1;
 }
 
-export default function DemoPage({ onChanged }) {
+export default function DemoPage({ onChanged, publicDemo }) {
   const [workspace, setWorkspace] = useState(null);
   const [scenario, setScenario] = useState(scenarios[0].id);
   const [selectedIncidentId, setSelectedIncidentId] = useState(null);
@@ -185,16 +185,16 @@ export default function DemoPage({ onChanged }) {
         }
       />
       {confirmReset && (
-        <Modal title="Reset the shared demo?" onClose={() => setConfirmReset(false)}>
-          <p>This clears demo incidents and restores demo services for everyone using this workspace. Operational records stay unchanged.</p>
+        <Modal title={publicDemo ? "Reset your demo?" : "Reset the shared demo?"} onClose={() => setConfirmReset(false)}>
+          <p>{publicDemo ? "This replaces your session’s changes with the original sample data." : "This clears the local demo workspace."} Operational records stay unchanged.</p>
           <div className="form-actions">
             <button className="button button-secondary" onClick={() => setConfirmReset(false)}>Cancel</button>
-            <button className="button button-primary" onClick={resetDemo}>Reset shared demo</button>
+            <button className="button button-primary" onClick={resetDemo}>Confirm reset</button>
           </div>
         </Modal>
       )}
       <Notice tone="info">
-        Simulation only. No cloud resources or external infrastructure are changed. Demo records are isolated from the main dashboard.
+        Simulation only. No cloud resources or external infrastructure are changed. {publicDemo ? "Changes appear across all tabs in your demo workspace." : "Demo records are isolated from the main dashboard."}
       </Notice>
       <Notice tone="warning">
         Operator approval is recorded as a local demo decision. This assessment build has no authentication or role authorization.
@@ -255,7 +255,7 @@ export default function DemoPage({ onChanged }) {
             <DemoInfrastructureGraph services={workspace.services} />
             <p className="demo-impact-summary" role="status" aria-live="polite">
               {failedCount === 0
-                ? "No simulated failures. All demo services are healthy."
+                ? "No simulated outages. Check service health in Overview."
                 : `${failedCount} simulated failure${failedCount === 1 ? "" : "s"} · ${directImpactCount} direct dependent${directImpactCount === 1 ? "" : "s"} · ${downstreamImpactCount} downstream potentially affected`}
             </p>
             <p className="demo-map-note">

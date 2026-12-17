@@ -1,26 +1,34 @@
-const positions = {
-  "opslens-demo-storefront": { x: 24, y: 101 },
-  "opslens-demo-web": { x: 24, y: 226 },
-  "opslens-demo-checkout": { x: 250, y: 87 },
-  "opslens-demo-inventory": { x: 480, y: 25 },
-  "opslens-demo-payments": { x: 480, y: 133 },
-  "opslens-demo-api": { x: 480, y: 242 },
-  "opslens-demo-database": { x: 708, y: 78 },
-  "opslens-demo-cache": { x: 708, y: 206 },
-};
-
-function nodePosition(service) {
-  return positions[service.slug] ?? { x: 24, y: 24 };
-}
-
 export default function DemoInfrastructureGraph({ services }) {
   const byId = new Map(services.map((service) => [String(service._id), service]));
+
+  const positions = new Map();
+  const rows = [];
+  // Place each dependency one column beyond its deepest consumer.
+  function place(service, depth, path) {
+    const id = String(service._id);
+    if (path.has(id) || positions.get(id)?.depth >= depth) return;
+    positions.set(id, { depth });
+    for (const ref of service.dependencies ?? []) {
+      const dependency = byId.get(String(ref._id ?? ref));
+      if (dependency) place(dependency, depth + 1, new Set([...path, id]));
+    }
+  }
+  services.forEach((service) => place(service, 0, new Set()));
+  for (const point of positions.values()) {
+    const row = rows[point.depth] ?? 0;
+    point.x = 16 + point.depth * 222;
+    point.y = 18 + row * 92;
+    rows[point.depth] = row + 1;
+  }
+  const width = Math.max(1, rows.length) * 222;
+  const height = Math.max(1, ...rows) * 92 + 10;
+  const nodePosition = (service) => positions.get(String(service._id));
 
   return (
     <div className="demo-graph-scroll">
       <svg
         className="demo-graph"
-        viewBox="0 0 900 330"
+        viewBox={`0 0 ${width} ${height}`} style={{ minWidth: width }}
         role="img"
         aria-labelledby="demo-graph-title demo-graph-description"
       >
@@ -45,7 +53,7 @@ export default function DemoInfrastructureGraph({ services }) {
         {services.flatMap((service) =>
           (service.dependencies ?? []).map((dependency) => {
             const source = byId.get(String(dependency._id ?? dependency));
-            if (!source || !positions[source.slug] || !positions[service.slug]) return null;
+            if (!source) return null;
             const from = nodePosition(source);
             const to = nodePosition(service);
             return (
@@ -77,7 +85,7 @@ export default function DemoInfrastructureGraph({ services }) {
               <rect width="170" height="62" rx="3" />
               <circle cx="15" cy="19" r="4" />
               <text className="demo-node-title" x="28" y="22">
-                {service.name.replace("OpsLens Demo ", "")}
+                {service.name.replace("OpsLens Demo ", "").slice(0, 22)}
               </text>
               <text className="demo-node-state" x="28" y="43">
                 {stateLabel}
