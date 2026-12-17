@@ -1,5 +1,39 @@
 # Architecture
 
+![Public demo architecture](architecture.svg)
+
+[View full-size diagram](architecture.svg) · [Deployment configuration](../vercel.json)
+
+## How a repeated alert reaches the dashboard
+
+```mermaid
+sequenceDiagram
+    actor Operator
+    participant UI as React workspace
+    participant API as Express API
+    participant DB as MongoDB
+    Operator->>UI: Open Demo
+    UI->>API: GET /api/health
+    API-->>UI: publicDemo = true
+    UI->>API: POST /api/demo/initialize
+    API->>DB: Seed missing examples for this workspace
+    API-->>UI: Workspace and HttpOnly cookie on first visit
+    Operator->>UI: Generate duplicate alert
+    UI->>API: POST /api/demo/incidents/{id}/duplicates
+    API->>DB: Match workspace, service, fingerprint and active status
+    DB-->>API: Updated occurrence count and activity
+    API-->>UI: Existing incident
+    UI->>API: GET /api/demo
+    API-->>UI: Refreshed incident timeline
+    Operator->>UI: Open Overview
+    UI->>API: GET /api/demo/dashboard/summary
+    API->>DB: Aggregate this workspace and time range
+    DB-->>API: Incident and alert counts
+    API-->>UI: Updated response metrics
+```
+
+The browser sends the session cookie automatically. The API uses its digest to scope database queries. The duplicate update increments the counter and appends the timeline entry in one MongoDB operation. See [workspace middleware](../apps/api/src/middleware/workspace.js) and [incident service](../apps/api/src/services/incident.service.js).
+
 ## System shape
 
 OpsLens is a JavaScript ES-module modular monolith with two npm workspaces:
@@ -11,7 +45,7 @@ The root `package.json` provides shared developer commands and `package-lock.jso
 
 ## Product and interface boundary
 
-The public landing page and the operational workspace are separate React page flows. The landing page uses original SVG infrastructure illustrations and provides direct access to `/app?view=demo`; it does not replace the data-backed service and incident workflows. The `/signin` and `/register` routes explicitly state that accounts are not implemented rather than accepting credentials without authentication.
+The public landing page and the operational workspace are separate React page flows. The landing page uses a Three.js service scene with an SVG fallback and provides direct access to `/app?view=demo`; it does not replace the data-backed service and incident workflows. The `/signin` and `/register` routes explicitly state that accounts are not implemented rather than accepting credentials without authentication.
 
 The interactive e-commerce environment uses the same service graph, incident deduplication, timeline, and persistence models as the operational application. Demo services and incidents carry `isDemo: true`; normal service/incident queries exclude them, and ordinary incident creation cannot target demo services. Demo endpoints query and mutate only demo-scoped records. The workspace response derives direct (`impactDepth: 1`) and indirect impact from the existing BFS traversal. This is data separation for a local assessment, not tenant isolation or authorization.
 

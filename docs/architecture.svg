@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 670" width="1080" height="670" role="img" aria-labelledby="title desc">
+  <title id="title">OpsLens public demo architecture</title>
+  <desc id="desc">Vercel serves the React app and routes API calls to Express. The demo guard blocks operational routes. A session cookie scopes demo queries to MongoDB Atlas. Gemini is optional and read-only.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0L8 4L0 8Z" fill="#3463ce"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #102442; font-size: 18px }
+      .label { font: bold 14px monospace; letter-spacing: 1.5px; fill: #2753b0 }
+      .heading { font-weight: bold; font-size: 23px }
+      .note { fill: #405777; font-size: 17px }
+      .card { fill: white; stroke: #c4d6f4; stroke-width: 1.5 }
+      .link { fill: none; stroke: #3463ce; stroke-width: 2; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1080" height="670" rx="20" fill="#f4f7ff"/>
+  <text x="38" y="48" class="heading">OpsLens / Public demo</text>
+  <text x="1040" y="46" text-anchor="end" class="label">MERN · MODULAR MONOLITH</text>
+  <rect x="36" y="82" width="280" height="298" rx="14" class="card"/>
+  <text x="58" y="118" class="label">01 / BROWSER</text>
+  <text x="58" y="158" class="heading">React + Vite</text>
+  <text x="58" y="193">Three.js landing scene</text>
+  <text x="58" y="222">Interactive workspace</text>
+  <path d="M58 248H294" stroke="#d5e0f6"/>
+  <text x="58" y="283" class="note">Fetch client</text>
+  <text x="58" y="311" class="note">Checks /api/health</text>
+  <text x="58" y="339" class="note">Sends HttpOnly cookie</text>
+  <rect x="458" y="82" width="584" height="298" rx="14" fill="#112851"/>
+  <text x="482" y="118" class="label" style="fill:#adcaff">02 / VERCEL SERVICES</text>
+  <rect x="482" y="136" width="536" height="57" rx="8" fill="#e7efff"/>
+  <text x="501" y="172" font-weight="bold">Web</text>
+  <text x="605" y="172">Static assets and SPA fallback</text>
+  <rect x="482" y="209" width="536" height="148" rx="8" fill="white"/>
+  <text x="501" y="242" class="heading">Node.js + Express</text>
+  <text x="501" y="275">Public guard → session scope → validation</text>
+  <text x="501" y="305" class="note">Controllers call incident, graph and analytics services.</text>
+  <text x="501" y="332" class="note">Recovery requires approval and runs in simulation.</text>
+  <path class="link" d="M480 165H319"/>
+  <text x="394" y="149" text-anchor="middle" class="note">/ and /app</text>
+  <path class="link" marker-start="url(#arrow)" d="M320 285H479"/>
+  <text x="391" y="264" text-anchor="middle" class="note">/api/demo/*</text>
+  <text x="391" y="314" text-anchor="middle" class="note">JSON</text>
+  <path class="link" marker-start="url(#arrow)" d="M595 382V468"/>
+  <text x="577" y="431" text-anchor="end" class="note">Mongoose</text>
+  <path class="link" stroke-dasharray="6 5" marker-start="url(#arrow)" d="M895 382V468"/>
+  <text x="877" y="431" text-anchor="end" class="note">Optional HTTPS</text>
+  <rect x="36" y="472" width="280" height="164" rx="14" fill="#fff4e6" stroke="#ebcca4"/>
+  <text x="56" y="506" class="label" style="fill:#98500a">PUBLIC GUARD · 403</text>
+  <text x="56" y="541">/api/services</text>
+  <text x="56" y="570">/api/incidents</text>
+  <text x="56" y="599">/api/dashboard</text>
+  <rect x="342" y="472" width="352" height="164" rx="14" class="card"/>
+  <text x="364" y="506" class="label">03 / PERSISTENCE</text>
+  <text x="364" y="543" class="heading">MongoDB Atlas</text>
+  <text x="364" y="575" class="note">Services, incidents and activity</text>
+  <text x="364" y="603" class="note">Session filters and TTL indexes</text>
+  <rect x="720" y="472" width="322" height="164" rx="14" class="card"/>
+  <text x="742" y="506" class="label">04 / READ-ONLY ADVICE</text>
+  <text x="742" y="543" class="heading">Gemini</text>
+  <text x="742" y="575" class="note">Incident and impact context</text>
+  <text x="742" y="603" class="note">Local rules provide fallback.</text>
+</svg>

@@ -56,3 +56,16 @@ The new publicWorkspace.integration.test.js exercises two cookie jars, dependenc
 A fresh Chromium session on opslens-iota.vercel.app loaded sample data, visited Services and Incidents, simulated a failure and duplicate, recommended, approved, executed and verified recovery, refreshed and reset that session. No operational calls were observed during the walkthrough. The cloud Chromium context required a certificate exception for the network proxy. Separate curl checks with normal certificate verification confirmed health, production assets and 403 responses for operational services, incidents and dashboard summary. No production collections were cleared.
 
 Separate production HTTP checks used two new demo sessions and synthetic input. Service creation and dependency modification passed. A second session received 404 for the first session's service. Incident creation, an occurrence count of two, investigation, explanation, resolution, persistence and scoped reset passed. The assistant returned rule_based. No successful live Gemini response was observed.
+
+## Repeatable Chromium check
+
+The [Playwright test](../e2e/demo.spec.js) exercises the built UI through the serverless Express entry point. The [fixture](../e2e/server.js) requires loopback MongoDB on port 27017, database `opslens_test`, and public demo mode. It has no production URL option. GitHub Actions supplies an ephemeral MongoDB service. For a local run, start a disposable MongoDB instance on the same port and leave port 4188 free.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+The test checks the service search, incident list, alert consolidation, simulated approval and recovery, persisted resolution after refresh, mobile width, cancellation and confirmed reset. It fails on page exceptions, unsuccessful API calls and operational API requests. A local run with system Chromium passed alongside 72 API and 12 frontend tests with database integration enabled.

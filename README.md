@@ -1,42 +1,67 @@
 # OpsLens
 
-OpsLens is an independently selected MERN application for the Frigga Cloud Software Developer Intern assessment. Frigga Cloud requested a functional MERN application of the developer's choice; OpsLens is inspired by infrastructure incident-management products, not a Frigga-defined product specification.
+[![Quality checks](https://github.com/Saishashank2425/opslens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Saishashank2425/opslens/actions/workflows/ci.yml)
 
-The application manages service dependencies, consolidates repeated active alerts, tracks incident resolution, calculates service blast radius, and summarizes response metrics. It is a small modular monolith intended for assessment/demo use, not a production-ready incident platform.
+**Which customer-facing services could a database outage affect?** OpsLens maps service dependencies, groups repeat alerts into one incident and guides a team through simulated recovery. It records each decision so the team can review what happened and how long recovery took.
 
-## Reviewer Quick Start
+[Website](https://opslens-iota.vercel.app/) · [Live workspace](https://opslens-iota.vercel.app/app) · [Interactive demo](https://opslens-iota.vercel.app/app?view=demo) · [Architecture](docs/architecture.md) · [Code0 log](docs/code0-usage.md)
 
-[Open OpsLens](https://opslens-iota.vercel.app/app) · [Start the simulation](https://opslens-iota.vercel.app/app?view=demo) · [Demo script](docs/review.md)
+## Reviewer quick start
 
-Small teams need to see which customer journeys depend on a failing service. Select PostgreSQL Database in Overview, inspect affected services, then use Demo to practice recovery. A browser session starts with ten services and four incidents. No account or cloud credentials are required. Use fictional data.
+The public demo starts with ten services and four sample incidents. No account, credentials or installation required. Use fictional data only.
 
-![OpsLens interactive dependency map](docs/landing.png)
+1. In **Overview**, select **PostgreSQL Database** to trace the services that depend on it. The graph shows potential impact.
+2. Open **Demo** and choose **Jump to failure controls**. Keep the database scenario selected and click **Simulate failure**.
+3. Select **Generate duplicate alert**. The same incident now has two occurrences.
+4. Recommend remediation, approve the action, execute the simulated recovery and verify healthy status. Refresh to confirm the resolution persisted.
+5. Return to Overview to review response metrics. **Reset demo** restores the samples for your browser session.
+
+[Two-minute walkthrough](docs/review.md) · [Test coverage](docs/testing.md) · [Deployment guide](docs/deployment.md)
 
 ![OpsLens Overview with sample incident metrics and dependency graph](docs/overview.png)
 
-Built independently by Anthadupula Sai Shashank, B.Tech CSE (AI and ML), JNTUH, Hyderabad. React and Vite call an Express API on Node.js. Mongoose persists records in MongoDB. See [architecture](docs/architecture.md) and [session isolation](docs/decisions/0010-public-workspaces.md).
+<details>
+<summary>Landing page and interactive 3D illustration</summary>
 
-### AI-assisted development
+![OpsLens landing page with an illustrative service map](docs/landing.png)
 
-The [Code0 log](docs/code0-usage.md) records the original prompts, decisions and checks for five activities, including architecture review, workspace setup and Atlas configuration. The subsequent public routing and session work used Codex. No additional Code0 work is attributed to that change.
+The landing scene runs in the browser. The workspace uses the Express API and MongoDB to persist changes.
 
-### Run locally
+</details>
 
-1. Install Node.js 20.19+ (or 22.12+) and run `npm ci`.
-2. Copy `.env.example` to `.env`, configure separate Atlas URIs for `opslens` and `opslens_test`, then run `npm run dev`.
-3. Open <http://127.0.0.1:5173> for the product site or <http://127.0.0.1:5173/app?view=demo> to launch the interactive simulation; check API readiness at <http://127.0.0.1:3000/api/health>.
+## Architecture
 
-The app requires a reachable MongoDB instance to start. The simulation initializes its own persisted demo services when launched; `npm run seed` is optional and creates those services without an active sample incident. See the [developer guide](docs/developer-guide.md) for request flow and extension points. The workspace screenshot uses local MongoDB fixtures in public mode.
+![React client, Vercel routing, Express service layer, MongoDB Atlas and optional Gemini assistant](docs/architecture.svg)
 
-## Requirements
+| Layer | Implementation |
+| --- | --- |
+| Browser | React, Vite and Three.js. The workspace uses same-origin JSON requests. |
+| API | Node.js and Express. Validators check requests before controllers call domain services. |
+| Storage | Mongoose models in MongoDB Atlas. A partial unique index prevents duplicate active incidents for a service and fingerprint. |
+| Analysis | Breadth-first search traces downstream dependencies. MongoDB aggregation calculates incident volume, duplicates and mean time to resolution. |
+| Assistant | Optional Gemini explanations with a rule-based fallback. Operator approval and recovery follow separate server-side rules. |
 
-- Node.js 20.19+ or 22.12+ and npm.
-- MongoDB Atlas access, with separate databases `opslens` and `opslens_test`.
-- Atlas network access configured for the developer's current IP and an appropriately scoped database user.
+[Request flow and design decisions](docs/architecture.md) · [Public workspace isolation](docs/decisions/0010-public-workspaces.md) · [Full-size diagram](docs/architecture.svg)
 
-No local MongoDB server is needed. Never commit `.env` or paste credentials into source code, docs, screenshots, issue trackers, or commits.
+## AI-assisted development
 
-## Setup
+The [Code0 activity log](docs/code0-usage.md) records the objectives, suggestions, decisions, independent checks and outcomes for these five activities.
+
+| Code0 activity | What was checked |
+| --- | --- |
+| Architecture review | Compared the proposed modules and delivery plan against the assessment and starting repository. |
+| MERN workspace setup | Ran lint, tests and build, including health and error responses. |
+| Atlas connectivity | Checked environment loading, DNS lookup failures and optional resolver configuration. |
+| Product site and simulator | Reviewed service graph traversal and the persisted failure and recovery workflow. |
+| Assistant security and deployment | Checked API key handling, database integration tests, connection reuse and Vercel routing. |
+
+Later Codex work included browser session isolation, the 3D interface, release documentation and browser automation. The original Code0 log preserves the history of earlier design choices.
+
+**Developer** — Anthadupula Sai Shashank, B.Tech CSE (AI and ML), JNTUH, Hyderabad. An independent project for the Frigga Cloud Software Developer Intern assessment.
+
+## Local setup
+
+Use Node.js 20.19+ or 22.12+ and npm. For the application, provide a MongoDB URI targeting `opslens`. Use a separate disposable `opslens_test` database for integration tests. If using Atlas, configure its network access list and a least-privilege database user.
 
 From the repository root in PowerShell:
 
@@ -93,7 +118,9 @@ npm test
 npm run build
 ```
 
-Unit and HTTP validation tests run without a live MongoDB connection. The integration tests exercise real partial indexes and concurrent alert handling in the dedicated test database only. Opt in by setting `RUN_DB_INTEGRATION=true` in `.env` before `npm test`; test setup rejects a URI whose database name is not exactly `opslens_test`. Integration tests create unique fixtures and remove only those fixtures.
+Unit and HTTP validation tests run without a live MongoDB connection. The integration tests exercise real partial indexes and concurrent alert handling in the dedicated test database only. Opt in by setting `RUN_DB_INTEGRATION=true` in `.env` before `npm test`; test setup rejects a URI whose database name is not exactly `opslens_test`. The local simulator tests reset demo fixtures. Use a disposable test database.
+
+GitHub Actions runs the integration suite against MongoDB 8 and follows the built app through Chromium. To reproduce the browser check, start a disposable MongoDB instance on `127.0.0.1:27017`, run `npx playwright install chromium` and then `npm run test:e2e` after the build. The browser fixture uses only the local `opslens_test` database.
 
 ## Product boundaries and known limitations
 
@@ -118,5 +145,5 @@ Unit and HTTP validation tests run without a live MongoDB connection. The integr
 - [Developer learning notes](docs/learning-notes.md)
 - [Progress and verification history](docs/progress.md)
 - [Vercel Services deployment settings](docs/deployment.md)
-- [Actual CodeZero usage activities](docs/code0-usage.md)
+- [Code0 usage activities](docs/code0-usage.md)
 - [Architecture decision records](docs/decisions/)
